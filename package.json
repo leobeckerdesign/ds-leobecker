@@ -1,0 +1,45 @@
+{
+  "name": "ds-leobecker",
+  "version": "0.1.0",
+  "description": "DS Leo Becker Design System - Tailwind 4 + shadcn/ui",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./theme": "./src/theme.css"
+  },
+  "files": ["dist", "src/theme.css", "guidelines"],
+  "scripts": {
+    "generate": "npx tsx scripts/generate-theme.ts",
+    "build": "npm run generate && tsc",
+    "dev": "tsc --watch",
+    "showcase": "cd showcase && npm run dev",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "tailwindcss": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true },
+    "react-dom": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "class-variance-authority": "^0.7",
+    "clsx": "^2",
+    "react": "^19",
+    "react-dom": "^19",
+    "tailwind-merge": "^3",
+    "tailwindcss": "^4.2",
+    "typescript": "^5.7",
+    "tsx": "^4"
+  },
+  "keywords": ["design-system", "tailwindcss", "shadcn"],
+  "author": "Leo Becker <leo@leobecker.com>",
+  "license": "MIT"
+}
