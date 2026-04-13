@@ -13,7 +13,7 @@ const links = [
 export function Sidebar() {
   return (
     <aside className="w-56 border-r border-border bg-card p-6 flex flex-col gap-1 min-h-screen">
-      <h1 className="font-display text-lg font-bold text-foreground mb-6">Design System</h1>
+      <h1 className="font-display text-lg font-bold text-foreground mb-6">DS Leo Becker</h1>
       <nav className="flex flex-col gap-1">
         {links.map(({ to, label }) => (
           <NavLink
