@@ -23,7 +23,7 @@
 
 | Token | Value | Description |
 | ----- | ----- | ----------- |
-| `base` | 0.625rem | Base radius, shadcn derives sm/md/lg from this |
+| `base` | 0rem | Brutalist zero radius — sharp corners by default |
 
 ## Shadows
 
