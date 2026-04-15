@@ -1,0 +1,59 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# DS Leo Becker
+
+Design system oficial da LBK Content House. Brutalista, monocromático, zero-radius por padrão. Construído em Tailwind 4 + shadcn/ui.
+
+## Instalação
+
+```bash
+pnpm add ds-leobecker
+```
+
+No CSS raiz do seu app:
+
+```css
+@import "tailwindcss";
+@import "ds-leobecker/theme";
+```
+
+Aplique o modo desejado em `<html>` ou qualquer wrapper:
+
+```html
+<html class="dark">   <!-- default -->
+<html class="light">  <!-- modo claro -->
+```
+
+## Uso
+
+```tsx
+import { StripeButton, BadgeDot, Pill } from "ds-leobecker";
+
+<StripeButton>Ver mais</StripeButton>
+<BadgeDot>Live</BadgeDot>
+<Pill>Active</Pill>
+```
+
+## Princípios
+
+1. **Zero radius** — cantos retos são o padrão. Pill e progress são as únicas exceções.
+2. **Mono chrome** — Geist Mono uppercase para toda UI chrome (labels, metas, badges).
+3. **1px borders** — sólidas para componentes, tracejadas para ritmo.
+4. **Stripe hover** — diagonal 45deg nos botões primários.
+5. **Accent dot** — ponto de 8px com blink para indicar atividade.
+6. **Texture as background** — padrões visuais só em fundos, nunca em primeiro plano.
+
+## Stack
+
+- **Tailwind 4** — tema CSS-first via `@theme inline`
+- **shadcn/ui** — primitivas copiadas, tematizadas automaticamente
+- **5 custom components** — BadgeDot, StripeButton, AccentDot, BackgroundPattern, Pill
+- **OKLch** — toda paleta em espaço de cor perceptualmente uniforme
+- **Geist Sans + Geist Mono** — tipografia padrão
+
+## Links
+
+- [GitHub](https://github.com/leobeckerdesign/ds-leobecker)
+- [npm](https://www.npmjs.com/package/ds-leobecker)

@@ -1,0 +1,57 @@
+/* ================================================================
+   NYOS DESIGN SYSTEM — BACKGROUND PATTERNS
+   LBK Content House · Leo Becker
+
+   Surface textures applied as background detail.
+   NEVER place text directly on a pattern — always layer a
+   solid surface (.card, .card__content, etc.) on top.
+
+   Available:
+     .bg-diagonal  — 45° hatching (stripe pattern)
+     .bg-grid      — orthogonal small-square grid
+     .bg-lines     — large blueprint grid with radial mask
+   ================================================================ */
+
+
+/* --- Diagonal 45° stripes ---
+   Same density as button hover stripes (slidePattern).
+   Subtle: uses border-muted color.
+   ---------------------------------------- */
+.bg-diagonal {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0px, transparent 2px,
+    var(--lines-color, var(--color-border-muted)) 2px,
+    var(--lines-color, var(--color-border-muted)) 3px,
+    transparent 3px, transparent 5px
+  );
+  background-size: 7.07px 7.07px;
+}
+
+
+/* --- Orthogonal grid ---
+   Small squares. Cell size is set by JS (ResizeObserver)
+   via --grid-cell so columns fit the container exactly.
+   Fallback: 19px if JS hasn't run.
+   ---------------------------------------- */
+.bg-grid {
+  background-image:
+    linear-gradient(var(--lines-color, var(--color-border-muted)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--lines-color, var(--color-border-muted)) 1px, transparent 1px);
+  background-size: var(--grid-cell, 19px) var(--grid-cell, 19px);
+  background-position: 0 0;
+}
+
+
+/* --- Blueprint grid (hero backdrop) ---
+   Large cells + radial mask for vignette effect.
+   Best used on full-width hero sections.
+   ---------------------------------------- */
+.bg-lines {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-border-muted) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-border-muted) 60%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+}

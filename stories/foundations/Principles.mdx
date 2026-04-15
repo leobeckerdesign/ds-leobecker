@@ -1,0 +1,95 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Foundations/Principles" />
+
+# Principles
+
+Os seis princípios que definem a voz visual do DS Leo Becker. Cada componente, cor e espaçamento derivam desses princípios.
+
+---
+
+## 1. Zero radius por padrão
+
+Cantos retos comunicam precisão, autoridade e intenção arquitetônica. Todo componente começa em `radius: 0`.
+
+<div style={{ display: "flex", gap: 12, marginTop: 16 }}>
+  <div style={{ width: 120, height: 40, background: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-mono)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--primary-foreground)" }}>
+    DEFAULT
+  </div>
+  <div style={{ width: 120, height: 40, background: "var(--primary)", borderRadius: "9999px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-mono)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--primary-foreground)" }}>
+    PILL
+  </div>
+</div>
+
+Exceções: **Pill** (avatar, toggle) e **Progress** (barra de progresso).
+
+---
+
+## 2. Mono chrome
+
+Geist Mono em uppercase é a fonte de toda UI chrome: labels, metas, badges, navegação, timestamps. Geist Sans fica reservado pra conteúdo editorial.
+
+<div style={{ marginTop: 16, padding: 16, border: "1px solid var(--border)" }}>
+  <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--foreground-muted)" }}>
+    RELEASE NOTES · MAR 2026
+  </div>
+  <div style={{ fontFamily: "var(--font-sans)", fontSize: 20, color: "var(--foreground-strong)", marginTop: 8 }}>
+    Novo sistema de tokens em OKLch
+  </div>
+</div>
+
+---
+
+## 3. 1px borders
+
+Bordas sólidas `1px` separam componentes. Bordas tracejadas criam ritmo e sinalizam ritmo, hierarquia de seções.
+
+<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 16 }}>
+  <div style={{ border: "1px solid var(--border)", padding: 24 }}>
+    <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, textTransform: "uppercase", color: "var(--foreground-muted)" }}>SOLID</div>
+    <div style={{ fontFamily: "var(--font-mono)", fontSize: 14, marginTop: 8 }}>Componente</div>
+  </div>
+  <div style={{ border: "1px dashed var(--border-muted)", padding: 24 }}>
+    <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, textTransform: "uppercase", color: "var(--foreground-muted)" }}>DASHED</div>
+    <div style={{ fontFamily: "var(--font-mono)", fontSize: 14, marginTop: 8 }}>Separador rítmico</div>
+  </div>
+</div>
+
+---
+
+## 4. Stripe hover
+
+Botões primários recebem overlay diagonal de 45° no hover. Assinatura visual da marca.
+
+<div style={{ marginTop: 16 }}>
+  <div style={{ position: "relative", display: "inline-block", padding: "12px 24px", background: "var(--primary)", color: "var(--primary-foreground)", fontFamily: "var(--font-mono)", fontSize: 12, textTransform: "uppercase", letterSpacing: "0.05em", cursor: "pointer", overflow: "hidden" }}>
+    <span style={{ position: "relative", zIndex: 1 }}>HOVER ME</span>
+    <span style={{ position: "absolute", inset: 0, opacity: 0.15, backgroundImage: "repeating-linear-gradient(45deg, transparent, transparent 4px, currentColor 4px, currentColor 5px)" }} />
+  </div>
+</div>
+
+---
+
+## 5. Accent dot
+
+Ponto de 8px com animação de blink pra sinalizar atividade, live, processamento.
+
+<div style={{ marginTop: 16, display: "flex", alignItems: "center", gap: 12 }}>
+  <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "9999px", background: "var(--primary)", animation: "blink 3s ease-in-out infinite" }} />
+  <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--foreground-strong)" }}>
+    LIVE · PROCESSING · 3 NODES
+  </span>
+</div>
+
+---
+
+## 6. Texture as background only
+
+Padrões (repeating gradients, dot grids, cross-hatch) só entram como background. Nunca no primeiro plano, nunca ornamentando conteúdo.
+
+<div style={{ marginTop: 16, height: 120, position: "relative", overflow: "hidden", border: "1px solid var(--border)" }}>
+  <div style={{ position: "absolute", inset: 0, opacity: 0.15, backgroundImage: "repeating-linear-gradient(0deg, var(--foreground) 0, var(--foreground) 1px, transparent 1px, transparent 8px), repeating-linear-gradient(90deg, var(--foreground) 0, var(--foreground) 1px, transparent 1px, transparent 8px)" }} />
+  <div style={{ position: "relative", padding: 24, fontFamily: "var(--font-mono)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--foreground-strong)" }}>
+    TEXTURA DE FUNDO
+  </div>
+</div>

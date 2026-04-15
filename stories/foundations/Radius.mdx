@@ -1,0 +1,52 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Foundations/Radius" />
+
+# Radius
+
+**Zero radius por padrão.** Brutalist. Cantos retos comunicam precisão e intenção arquitetônica.
+
+As únicas exceções são:
+- **Pill** — toggle, avatar, status pill
+- **Progress** — barras de progresso
+
+---
+
+## Escala
+
+<div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
+  {[
+    { name: "none", value: "0", usage: "padrão" },
+    { name: "sm", value: "calc(var(--radius) - 4px)", usage: "raramente" },
+    { name: "md", value: "calc(var(--radius) - 2px)", usage: "raramente" },
+    { name: "lg", value: "var(--radius)", usage: "base = 0" },
+    { name: "xl", value: "calc(var(--radius) + 4px)", usage: "toggles" },
+    { name: "full", value: "9999px", usage: "pill, avatar" },
+  ].map((r) => (
+    <div key={r.name} style={{ textAlign: "center" }}>
+      <div
+        style={{
+          width: "100%",
+          height: 80,
+          background: "var(--primary)",
+          borderRadius: r.value,
+          border: "1px solid var(--border)",
+        }}
+      />
+      <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", marginTop: 8 }}>
+        <div style={{ color: "var(--foreground-strong)" }}>{r.name}</div>
+        <div style={{ color: "var(--foreground-muted)" }}>{r.usage}</div>
+      </div>
+    </div>
+  ))}
+</div>
+
+---
+
+## Filosofia
+
+Radius é uma decisão de personalidade. Zero é deliberado: transmite autoridade, utilidade, engenharia. Forma segue função.
+
+Botões, cards, inputs, dialogs → **0**.
+Elementos circulares (avatar, dot, pill) → **full**.
+Progresso → **xl** (leve curvatura pra suavizar a trajetória).

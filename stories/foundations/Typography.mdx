@@ -1,0 +1,56 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import tokens from "../../src/tokens/tokens.json";
+
+<Meta title="Foundations/Typography" />
+
+# Typography
+
+**Geist Sans** para conteúdo. **Geist Mono** para UI chrome (labels, metas, badges, nav) sempre em **uppercase**.
+
+---
+
+## Families
+
+<div style={{ display: "grid", gap: 12 }}>
+  {Object.entries(tokens.typography.fontFamily).map(([role, token]) => (
+    <div key={role} style={{ border: "1px solid var(--border)", padding: 16 }}>
+      <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--foreground-muted)" }}>
+        {role}
+      </div>
+      <div style={{ fontFamily: token.value, fontSize: 24, marginTop: 8 }}>
+        The quick brown fox jumps over the lazy dog
+      </div>
+      <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--foreground-muted)", marginTop: 8 }}>
+        {token.value}
+      </div>
+    </div>
+  ))}
+</div>
+
+---
+
+## Scale
+
+<div style={{ display: "grid", gap: 16 }}>
+  {Object.entries(tokens.typography.scale).map(([name, scale]) => (
+    <div key={name} style={{ borderBottom: "1px dashed var(--border-muted)", paddingBottom: 16 }}>
+      <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--foreground-muted)" }}>
+        {name}  ·  {scale.fontSize}  ·  {scale.fontWeight}  ·  lh {scale.lineHeight}
+      </div>
+      <div
+        style={{
+          fontSize: scale.fontSize,
+          fontWeight: scale.fontWeight,
+          lineHeight: scale.lineHeight,
+          letterSpacing: scale.letterSpacing,
+          textTransform: scale.textTransform,
+          fontFamily: name === "code" ? "var(--font-mono)" : "var(--font-sans)",
+          marginTop: 8,
+          color: "var(--foreground-strong)",
+        }}
+      >
+        {name === "display" || name === "hero" ? "LEO" : "Design that scales"}
+      </div>
+    </div>
+  ))}
+</div>

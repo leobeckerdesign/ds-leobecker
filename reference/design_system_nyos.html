@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="mx-auto min-h-screen max-w-[1920px] scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NYOS / Design System — Agent-Native UI Primitives</title>
+<meta name="description" content="Factory.ai design system hierarchy re-skinned with the NYOS palette: ultra-dark teal base, warm beige foreground, molten orange accent." />
+
+<!-- Geist + Geist Mono (same family factory.ai uses locally via woff2) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     NYOS DESIGN SYSTEM — TOKENS
+     Hierarchy preserved verbatim from factory.ai's extracted system;
+     raw hex values re-mapped to the NYOS palette used at
+     nyos.leobecker.com (frontend/src/index.css):
+       #00110E  ultra-dark teal  (background)
+       #00201C  dark teal        (secondary surface)
+       #005C54  surface / border (teal)
+       #32D0C0  bright cyan      (muted-foreground)
+       #F05524  molten orange    (primary / accent)
+       #C4B597  warm beige       (foreground)
+       #E8DCC1  bright beige     (lightest shade permitted in NYOS)
+     Top shades of the neutral scale carry the beige identity
+     (foreground text in dark mode); bottom shades carry the teal
+     surface identity (borders, fills, grid lines).
+     ============================================================ */
+
+  :root {
+    /* --- raw palette (NYOS hex values; token names unchanged) --- */
+    --accent-100: #f05524;  /* NYOS primary — main molten orange */
+    --accent-200: #e34a18;  /* slightly deeper, hover/pressed */
+    --accent-300: #d2441c;  /* NYOS light-theme primary — darkest */
+
+    --dark-base-primary:   #00110e;  /* NYOS --background */
+    --dark-base-secondary: #00201c;  /* NYOS dark teal secondary surface */
+    --light-base-primary:  #c4b597;  /* NYOS --foreground (warm beige) */
+    --light-base-secondary:#e8dcc1;  /* brighter beige — the lightest value NYOS permits (no near-white) */
+
+    /* Neutral scale: beige (top, text) → muted teal (mid) → deep teal (bottom, surfaces).
+       Preserves the 10-step shape of factory's warm-gray scale, but carries
+       NYOS's dual-hue identity so borders land on the canonical #005C54. */
+    --neutral-100:  #e8dcc1;  /* brightest warm beige — prime text */
+    --neutral-200:  #d4c7a8;  /* bright beige */
+    --neutral-300:  #c4b597;  /* NYOS foreground beige */
+    --neutral-400:  #9dafa4;  /* beige→teal transition, muted */
+    --neutral-500:  #6e8a83;  /* muted teal body text */
+    --neutral-600:  #326f68;  /* deeper teal */
+    --neutral-700:  #005c54;  /* NYOS surface/border teal */
+    --neutral-800:  #00453f;  /* section dividers */
+    --neutral-900:  #00302a;  /* grid lines */
+    --neutral-1000: #00201c;  /* NYOS dark-teal fill */
+
+    /* --- semantic (dark as default, same mapping as source) --- */
+    --color-background: var(--dark-base-primary);
+    --color-foreground: var(--light-base-primary);
+    --color-accent-100: var(--accent-100);
+    --color-accent-200: var(--accent-200);
+    --color-accent-300: var(--accent-300);
+    --color-base-100:  var(--neutral-100);
+    --color-base-200:  var(--neutral-200);
+    --color-base-300:  var(--neutral-300);
+    --color-base-400:  var(--neutral-400);
+    --color-base-500:  var(--neutral-500);
+    --color-base-600:  var(--neutral-600);
+    --color-base-700:  var(--neutral-700);
+    --color-base-800:  var(--neutral-800);
+    --color-base-900:  var(--neutral-900);
+    --color-base-1000: var(--neutral-1000);
+    --color-dark-base-primary:   var(--dark-base-primary);
+    --color-dark-base-secondary: var(--dark-base-secondary);
+    --color-light-base-primary:  var(--light-base-primary);
+    --color-light-base-secondary:var(--light-base-secondary);
+
+    /* --- radius scale (Tailwind v4 theme) --- */
+    --radius-xs:  .125rem; /*  2px */
+    --radius-sm:  .25rem;  /*  4px */
+    --radius-md:  .375rem; /*  6px */
+    --radius-lg:  .5rem;   /*  8px */
+    --radius-xl:  .75rem;  /* 12px */
+    --radius-2xl: 1rem;    /* 16px */
+    --radius-3xl: 1.5rem;  /* 24px */
+    --radius:    .625rem;  /* 10px — the "semi-round" house radius */
+
+    /* --- spacing unit (Tailwind --spacing:.25rem) --- */
+    --spacing: .25rem;
+
+    /* --- type families --- */
+    --font-geist-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+    --font-geist-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* --- tracking scale (seen in the wild) --- */
+    --tracking-tight:   -.025em;
+    --tracking-normal:  0em;
+    --tracking-wide:    .025em;
+    --tracking-wider:   .05em;
+    /* bespoke tracking observed in markup */
+    --tracking-label:   -.015rem;   /* 12px uppercase labels */
+    --tracking-badge:   -.0175rem;  /* 14px uppercase badges */
+    --tracking-body:    -.02rem;    /* 16/18px body paragraphs */
+    --tracking-h2:      -.05625rem; /* 30px section heads */
+    --tracking-h2-lg:   -.09rem;    /* 48px section heads */
+    --tracking-hero:    -.16rem;    /* 40px hero */
+    --tracking-hero-lg: -.18rem;    /* 60/72px hero */
+
+    /* --- easing + duration (Tailwind v4 theme) --- */
+    --ease-out:    cubic-bezier(0, 0, .2, 1);
+    --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+    --default-transition-duration: .15s;
+  }
+
+  /* Light inversion — matches `.invert-color-scheme, [data-theme=light]` block */
+  html[data-theme="light"] {
+    --color-background: var(--light-base-primary);
+    --color-foreground: var(--dark-base-primary);
+    --color-dark-base-primary:   var(--light-base-primary);
+    --color-dark-base-secondary: var(--light-base-secondary);
+    --color-light-base-primary:  var(--dark-base-primary);
+    --color-light-base-secondary:var(--dark-base-secondary);
+    --color-base-100:  var(--neutral-1000);
+    --color-base-200:  var(--neutral-900);
+    --color-base-300:  var(--neutral-800);
+    --color-base-400:  var(--neutral-700);
+    --color-base-500:  var(--neutral-600);
+    --color-base-600:  var(--neutral-500);
+    --color-base-700:  var(--neutral-400);
+    --color-base-800:  var(--neutral-300);
+    --color-base-900:  var(--neutral-200);
+    --color-base-1000: var(--neutral-100);
+  }
+
+  /* ============================================================
+     BASE RESET (mirrors source @layer base)
+     ============================================================ */
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+  *::selection { background: var(--color-accent-100); color: var(--color-dark-base-primary); }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-geist-sans);
+    font-feature-settings: "ss01", "cv11";
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100dvh;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: transparent; cursor: pointer; }
+  ul, ol { list-style: none; }
+  svg { display: block; }
+  :focus-visible {
+    outline: 1px solid var(--color-light-base-secondary);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* ============================================================
+     LAYOUT PRIMITIVES
+     (mirrors Factory's `mx-auto max-w-[1920px]` + 12-col grid)
+     ============================================================ */
+
+  .ds-shell {
+    max-width: 1920px;
+    margin-inline: auto;
+  }
+  .ds-section {
+    position: relative;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0 24px;
+    padding-inline: clamp(16px, 4vw, 72px);
+    padding-block: clamp(80px, 10vw, 160px);
+  }
+  .ds-section::before {
+    content: "";
+    position: absolute;
+    inset: 0 clamp(16px, 4vw, 72px);
+    border-top: 1px dashed var(--color-base-800);
+    pointer-events: none;
+    height: 0;
+  }
+  .ds-section--flush { padding-block: 0; }
+  .ds-section__eyebrow {
+    grid-column: span 12;
+    margin-bottom: 48px;
+  }
+  @media (min-width: 1024px) {
+    .ds-section__eyebrow { grid-column: span 2; margin-bottom: 0; }
+  }
+  .ds-section__body { grid-column: span 12; }
+  @media (min-width: 1024px) { .ds-section__body { grid-column: span 10; } }
+
+  /* ============================================================
+     TYPOGRAPHY — roles documented in the source markup
+     ============================================================ */
+
+  /* eyebrow / caption / label — font-mono text-[12px] */
+  .t-label {
+    font-family: var(--font-geist-mono);
+    font-size: 12px;
+    line-height: 100%;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  /* badge copy — font-mono text-[14px] */
+  .t-badge {
+    font-family: var(--font-geist-mono);
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: var(--tracking-badge);
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  /* body small — font-mono text-[14px] 120% */
+  .t-body-sm {
+    font-family: var(--font-geist-mono);
+    font-size: 14px;
+    line-height: 130%;
+    letter-spacing: var(--tracking-label);
+    font-weight: 400;
+    color: var(--color-base-500);
+  }
+  /* body — font-mono text-[16px]/[18px] */
+  .t-body {
+    font-family: var(--font-geist-mono);
+    font-size: 16px;
+    line-height: 120%;
+    letter-spacing: var(--tracking-body);
+    font-weight: 400;
+    color: var(--color-base-500);
+    text-wrap: balance;
+  }
+  @media (min-width: 1024px) {
+    .t-body { font-size: 18px; letter-spacing: -.0225rem; }
+  }
+  .t-body--lg {
+    font-size: 18px;
+  }
+  /* card title — h2 small: text-[18px]/[24px] tracking-normal */
+  .t-h6 { font-family: var(--font-geist-sans); font-size: 18px; line-height: 100%; letter-spacing: var(--tracking-normal); font-weight: 400; }
+  .t-h5 { font-family: var(--font-geist-sans); font-size: 24px; line-height: 100%; letter-spacing: var(--tracking-normal); font-weight: 400; }
+  /* section title — h2 big: text-[30px]/[48px] */
+  .t-h4 { font-family: var(--font-geist-sans); font-size: 30px; line-height: 100%; letter-spacing: var(--tracking-h2); font-weight: 400; }
+  .t-h3 { font-family: var(--font-geist-sans); font-size: 36px; line-height: 100%; letter-spacing: var(--tracking-h2); font-weight: 400; }
+  .t-h2 {
+    font-family: var(--font-geist-sans);
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 100%;
+    letter-spacing: var(--tracking-h2-lg);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  /* hero — text-[40px]/text-6xl/text-7xl font-normal */
+  .t-h1 {
+    font-family: var(--font-geist-sans);
+    font-size: clamp(40px, 8.5vw, 96px);
+    line-height: 100%;
+    letter-spacing: var(--tracking-hero-lg);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  .t-display {
+    font-family: var(--font-geist-sans);
+    font-size: clamp(56px, 12vw, 180px);
+    line-height: 90%;
+    letter-spacing: -.03em;
+    font-weight: 400;
+  }
+  .t-mono-xs { font-family: var(--font-geist-mono); font-size: 11px; letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--color-base-600); }
+
+  /* ============================================================
+     BG-LINES TEXTURE
+     (reproduced from factory.ai's bg-lines_1947860c32a0.png idea —
+      + the repeating 45° pattern used on button hover)
+     ============================================================ */
+
+  .bg-lines {
+    background-image:
+      linear-gradient(var(--color-base-900) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-base-900) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  }
+  .bg-diagonal {
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent 0px, transparent 2px,
+      var(--lines-color, var(--color-base-700)) 2px,
+      var(--lines-color, var(--color-base-700)) 3px,
+      transparent 3px, transparent 5px
+    );
+    background-size: 7.07px 7.07px;
+  }
+
+  /* 45° hatching — static, no animation.
+     factory.ai-style drafting-paper backdrop, applied to panel surfaces.
+     Differs from .bg-diagonal (fixed 2/3/5 warning-tape used on button hovers):
+     this one is customizable via --lines-gap (stripe period) + --lines-color (stroke). */
+  .bg-hatch {
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--lines-color, var(--color-base-800)) 0,
+      var(--lines-color, var(--color-base-800)) 1px,
+      transparent 1px,
+      transparent var(--lines-gap, 6px)
+    );
+  }
+
+  /* ============================================================
+     HEADER / NAV
+     (mirrors: header.after:bg-background sticky top-0 z-60 border-b)
+     ============================================================ */
+
+  .ds-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    padding-inline: clamp(16px, 4vw, 36px);
+    border-bottom: 1px solid var(--color-base-800);
+    background: color-mix(in oklab, var(--color-background) 85%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  .ds-header__row {
+    max-width: 1920px;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 20px;
+  }
+  .ds-nav {
+    display: none;
+    gap: 32px;
+  }
+  @media (min-width: 1024px) { .ds-nav { display: flex; } }
+  .ds-nav a {
+    position: relative;
+    color: var(--color-base-400);
+    transition: color .2s ease;
+  }
+  .ds-nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 0;
+    height: 1px;
+    background: currentColor;
+    transition: width .3s var(--ease-in-out);
+  }
+  .ds-nav a:hover {
+    color: var(--color-accent-100);
+  }
+  .ds-nav a:hover::after { width: 100%; }
+  .ds-nav__group { display: flex; gap: 32px; opacity: 1; transition: opacity .25s ease; }
+  .ds-nav__group:hover a:not(:hover) { opacity: .6; }
+
+  /* logo mark */
+  .ds-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ds-logo svg { width: 24px; height: 24px; color: var(--color-foreground); }
+  .ds-logo span {
+    font-family: var(--font-geist-mono);
+    font-size: 12px;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-foreground);
+  }
+  .ds-logo em {
+    font-style: normal;
+    color: var(--color-base-500);
+    margin-left: 6px;
+  }
+
+  /* ============================================================
+     BUTTONS
+     Base classes mirror:
+       group relative w-max border rounded-sm h-[25px] px-3
+     Diagonal stripe hover pattern is reproduced 1:1.
+     ============================================================ */
+
+  .btn {
+    --lines-color: var(--color-base-700);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 34px;
+    padding-inline: 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    overflow: clip;
+    will-change: transform;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+    font-family: var(--font-geist-mono);
+    font-size: 12px;
+    line-height: 100%;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn svg { width: 14px; height: 14px; }
+
+  /* stripe layer reused across all variants */
+  .btn__stripes {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent 0px, transparent 2px,
+      var(--lines-color) 2px, var(--lines-color) 3px,
+      transparent 3px, transparent 5px
+    );
+    background-size: 7.07px 7.07px;
+    animation: slidePattern 2000ms linear infinite;
+    animation-play-state: paused;
+  }
+  .btn:hover .btn__stripes,
+  .btn:focus-visible .btn__stripes {
+    animation: delayedFadeIn 100ms ease-out forwards,
+               slidePattern 2000ms linear infinite;
+    animation-play-state: running;
+  }
+
+  /* primary (the dark, inverted at light) */
+  .btn--primary {
+    background: var(--color-base-1000);
+    color: var(--color-light-base-primary);
+    --lines-color: var(--color-base-400);
+  }
+  .btn--primary:hover,
+  .btn--primary:focus-visible {
+    background: var(--color-light-base-secondary);
+    color: var(--color-dark-base-primary);
+    outline: none;
+  }
+
+  /* secondary (the light pill "Log In") */
+  .btn--secondary {
+    background: var(--color-light-base-secondary);
+    color: var(--color-dark-base-primary);
+    border-color: transparent;
+    --lines-color: var(--color-base-700);
+  }
+  .btn--secondary:hover,
+  .btn--secondary:focus-visible {
+    background: var(--color-dark-base-primary);
+    color: var(--color-light-base-secondary);
+    border-color: var(--color-base-600);
+  }
+
+  /* accent (Factory uses accent-100 sparingly — CTAs and status dots) */
+  .btn--accent {
+    background: var(--color-accent-100);
+    color: var(--color-dark-base-primary);
+    --lines-color: var(--color-dark-base-primary);
+  }
+  .btn--accent:hover,
+  .btn--accent:focus-visible {
+    background: var(--color-accent-300);
+    color: var(--color-light-base-primary);
+  }
+
+  /* ghost (used for mid-nav CTAs and tertiary) */
+  .btn--ghost {
+    background: transparent;
+    color: var(--color-base-300);
+    border-color: var(--color-base-800);
+  }
+  .btn--ghost:hover {
+    color: var(--color-foreground);
+    border-color: var(--color-base-600);
+    background: var(--color-base-1000);
+  }
+
+  .btn--sm { height: 25px; padding-inline: 12px; font-size: 11px; }
+  .btn--lg { height: 42px; padding-inline: 18px; font-size: 13px; }
+
+  /* ============================================================
+     BADGE (eyebrow) — dot + uppercase mono label
+     mirror: .size-2.rounded-full.border + .t-label
+     ============================================================ */
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-geist-mono);
+    font-size: 12px;
+    line-height: 100%;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-base-500);
+  }
+  .badge__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background: var(--color-accent-200);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent-100) 25%, transparent);
+    animation: pulse 2.4s var(--ease-in-out) infinite;
+  }
+  .badge__label {
+    color: var(--color-light-base-secondary);
+  }
+  .badge--muted .badge__dot { background: var(--color-base-500); box-shadow: none; animation: none; }
+  .badge--muted .badge__label { color: var(--color-base-500); }
+
+  /* compact pill — used for tabs, tags, kbd-like pills */
+  .pill {
+    display: inline-grid;
+    place-content: center;
+    height: 22px;
+    padding-inline: 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-base-700);
+    background: var(--color-dark-base-secondary);
+    color: var(--color-base-700);
+    transition: color .15s ease, background-color .15s ease;
+  }
+  .pill[data-state="active"] {
+    background: var(--color-base-1000);
+    color: var(--color-light-base-secondary);
+  }
+  .pill:hover { color: var(--color-base-300); }
+  .pill p, .pill span {
+    font-family: var(--font-geist-mono);
+    font-size: 12px;
+    line-height: 100%;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: inherit;
+  }
+
+  /* ============================================================
+     INPUTS — textarea, input, prompt field
+     ============================================================ */
+
+  .input {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding-inline: 14px;
+    background: var(--color-dark-base-secondary);
+    border: 1px solid var(--color-base-800);
+    border-radius: var(--radius-lg);
+    font-family: var(--font-geist-mono);
+    font-size: 13px;
+    letter-spacing: var(--tracking-label);
+    color: var(--color-foreground);
+    transition: border-color .2s, background-color .2s;
+  }
+  .input::placeholder { color: var(--color-base-600); }
+  .input:focus,
+  .input:focus-within {
+    outline: none;
+    border-color: var(--color-accent-200);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent-100) 15%, transparent);
+  }
+  .input svg { width: 14px; height: 14px; color: var(--color-base-600); }
+
+  .textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 14px;
+    background: var(--color-dark-base-secondary);
+    border: 1px solid var(--color-base-800);
+    border-radius: var(--radius-lg);
+    font-family: var(--font-geist-mono);
+    font-size: 13px;
+    line-height: 150%;
+    letter-spacing: var(--tracking-label);
+    color: var(--color-foreground);
+    resize: vertical;
+    transition: border-color .2s;
+  }
+  .textarea:focus {
+    outline: none;
+    border-color: var(--color-accent-200);
+  }
+
+  /* ============================================================
+     CARDS
+     mirror: border border-base-800 bg-dark-base-secondary rounded-lg
+     with header: border-b border-base-700 p-3
+     ============================================================ */
+
+  .card {
+    position: relative;
+    background: var(--color-dark-base-secondary);
+    border: 1px solid var(--color-base-800);
+    border-radius: var(--radius-lg);
+    overflow: clip;
+    transition: border-color .25s ease, transform .25s var(--ease-out);
+  }
+  .card:hover { border-color: var(--color-base-600); }
+  .card__header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-base-800);
+  }
+  .card__content { padding: 18px 16px; }
+  .card__footer {
+    padding: 14px 16px;
+    border-top: 1px solid var(--color-base-800);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card__title {
+    font-family: var(--font-geist-sans);
+    font-size: 18px;
+    line-height: 100%;
+    letter-spacing: 0;
+    color: var(--color-foreground);
+  }
+  .card__meta {
+    font-family: var(--font-geist-mono);
+    font-size: 11px;
+    line-height: 100%;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-base-500);
+  }
+
+  /* "droid card" — the distinctive Factory.ai card: subtle inner grid, hover corner marks */
+  .card--droid {
+    padding: 24px;
+    background:
+      radial-gradient(circle at 100% 0%, color-mix(in oklab, var(--color-accent-300) 12%, transparent), transparent 45%),
+      var(--color-dark-base-secondary);
+  }
+  .card--droid::before,
+  .card--droid::after {
+    content: "";
+    position: absolute;
+    width: 10px; height: 10px;
+    border: 1px solid var(--color-base-600);
+    transition: border-color .25s ease;
+  }
+  .card--droid::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .card--droid::after  { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+  .card--droid:hover::before,
+  .card--droid:hover::after { border-color: var(--color-accent-100); }
+
+  /* ============================================================
+     MODAL / DIALOG
+     ============================================================ */
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: color-mix(in oklab, var(--color-dark-base-primary) 70%, transparent);
+    backdrop-filter: blur(6px);
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+  }
+  .modal[data-open="true"] { opacity: 1; pointer-events: auto; }
+  .modal__sheet {
+    position: relative;
+    width: min(520px, calc(100vw - 32px));
+    padding: 28px;
+    background: var(--color-dark-base-secondary);
+    border: 1px solid var(--color-base-800);
+    border-radius: var(--radius-xl);
+    transform: scale(.95);
+    transition: transform .25s var(--ease-out);
+  }
+  .modal[data-open="true"] .modal__sheet { transform: scale(1); }
+  .modal__close {
+    position: absolute;
+    top: 14px; right: 14px;
+    width: 28px; height: 28px;
+    display: grid;
+    place-content: center;
+    border: 1px solid var(--color-base-800);
+    border-radius: var(--radius-sm);
+    color: var(--color-base-400);
+  }
+  .modal__close:hover { color: var(--color-foreground); border-color: var(--color-base-600); }
+
+  /* ============================================================
+     TOOLTIP
+     ============================================================ */
+
+  .has-tooltip { position: relative; display: inline-flex; }
+  .has-tooltip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translate(-50%, 4px);
+    padding: 6px 10px;
+    background: var(--color-base-1000);
+    border: 1px solid var(--color-base-700);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-geist-mono);
+    font-size: 11px;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-foreground);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s var(--ease-out);
+  }
+  .has-tooltip:hover::after,
+  .has-tooltip:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ============================================================
+     SWATCHES
+     ============================================================ */
+
+  .swatches {
+    grid-column: span 12;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--color-base-800);
+    border: 1px solid var(--color-base-800);
+    border-radius: var(--radius-lg);
+    overflow: clip;
+  }
+  .swatch {
+    position: relative;
+    padding: 24px 20px;
+    background: var(--color-dark-base-secondary);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 160px;
+    transition: background-color .2s;
+  }
+  .swatch:hover { background: var(--color-base-1000); }
+  .swatch__chip {
+    width: 100%;
+    height: 56px;
+    border-radius: var(--radius-sm);
+    border: 1px solid color-mix(in oklab, var(--color-base-600) 40%, transparent);
+    margin-bottom: 18px;
+  }
+  .swatch__name { color: var(--color-foreground); margin-bottom: 4px; }
+  .swatch__token { color: var(--color-base-500); margin-bottom: 10px; font-size: 10px; }
+  .swatch__values {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: var(--font-geist-mono);
+    font-size: 10px;
+    letter-spacing: -.01rem;
+    color: var(--color-base-400);
+  }
+  .swatch__values span:first-child { color: var(--color-foreground); }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+
+  .hero {
+    position: relative;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    display: grid;
+    gap: 0 24px;
+    padding-inline: clamp(16px, 4vw, 72px);
+    padding-block: clamp(80px, 12vw, 160px);
+    min-height: 100dvh;
+    overflow: clip;
+  }
+  .hero__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--color-base-900) 60%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--color-base-900) 60%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 55% at 25% 40%, #000 35%, transparent 85%);
+    pointer-events: none;
+  }
+  .hero__aura {
+    position: absolute;
+    right: -8vw;
+    top: 20%;
+    width: 60vw;
+    height: 60vw;
+    max-width: 900px;
+    max-height: 900px;
+    background: radial-gradient(circle at center,
+      color-mix(in oklab, var(--color-accent-100) 35%, transparent),
+      transparent 60%);
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero__inner {
+    position: relative;
+    grid-column: 1 / -1;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0 24px;
+    align-items: center;
+  }
+  .hero__copy {
+    grid-column: span 12;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  @media (min-width: 1024px) { .hero__copy { grid-column: span 7; } }
+
+  .hero h1 span.char {
+    display: inline-block;
+    transform: translateY(120%);
+    opacity: 0;
+    animation: charReveal .9s var(--ease-out) forwards;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--color-accent-100);
+    position: relative;
+  }
+  .hero h1 em::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: .04em;
+    height: .12em;
+    background: var(--color-accent-200);
+    opacity: .35;
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: underlineIn 1s var(--ease-out) 1.1s forwards;
+  }
+
+  .hero__panels {
+    grid-column: span 12;
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (min-width: 1024px) { .hero__panels { grid-column: 8 / span 5; margin-top: 0; gap: 18px; } }
+  .hero__panel {
+    grid-column: span 12;
+    background: color-mix(in oklab, var(--color-dark-base-secondary) 85%, transparent);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--color-base-800);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: riseIn .7s var(--ease-out) forwards;
+  }
+  .hero__panel:nth-child(1) { animation-delay: .9s; }
+  .hero__panel:nth-child(2) { animation-delay: 1.05s; grid-column: span 7; }
+  .hero__panel:nth-child(3) { animation-delay: 1.2s; grid-column: span 5; }
+  @media (min-width: 1024px) {
+    .hero__panel:nth-child(1) { grid-column: span 12; }
+    .hero__panel:nth-child(2) { grid-column: span 7; }
+    .hero__panel:nth-child(3) { grid-column: span 5; }
+  }
+  .hero__panel code {
+    font-family: var(--font-geist-mono);
+    font-size: 11px;
+    color: var(--color-base-400);
+    letter-spacing: var(--tracking-label);
+  }
+  .hero__panel code .o { color: var(--color-accent-100); }
+  .hero__panel code .g { color: var(--color-base-600); }
+
+  .hero__ticker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border: 1px dashed var(--color-base-800);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-geist-mono);
+    font-size: 10px;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-base-500);
+  }
+  .hero__ticker strong { color: var(--color-accent-100); font-weight: 400; }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    opacity: 0;
+    animation: riseIn .7s var(--ease-out) .8s forwards;
+  }
+
+  /* ============================================================
+     SECTION EYEBROW HELPER
+     ============================================================ */
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-base-500);
+  }
+  .eyebrow .badge__dot { background: var(--color-accent-200); }
+
+  /* ============================================================
+     TYPE SPECIMENS TABLE
+     ============================================================ */
+
+  .type-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 260px;
+    gap: 24px;
+    padding-block: 28px;
+    border-top: 1px dashed var(--color-base-800);
+    align-items: baseline;
+  }
+  .type-row:last-of-type { border-bottom: 1px dashed var(--color-base-800); }
+  .type-row__tag { color: var(--color-base-500); }
+  .type-row__spec {
+    font-family: var(--font-geist-mono);
+    font-size: 11px;
+    line-height: 1.6;
+    letter-spacing: var(--tracking-label);
+    color: var(--color-base-500);
+  }
+  .type-row__spec span { color: var(--color-base-300); }
+
+  @media (max-width: 900px) {
+    .type-row {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+
+  /* ============================================================
+     ICON GRID
+     ============================================================ */
+
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1px;
+    background: var(--color-base-800);
+    border: 1px solid var(--color-base-800);
+    border-radius: var(--radius-lg);
+    overflow: clip;
+  }
+  .icon-grid__cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 28px 12px;
+    background: var(--color-dark-base-secondary);
+    color: var(--color-base-300);
+    transition: background-color .2s ease, color .2s ease;
+  }
+  .icon-grid__cell svg { width: 20px; height: 20px; }
+  .icon-grid__cell span {
+    font-family: var(--font-geist-mono);
+    font-size: 10px;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-base-500);
+  }
+  .icon-grid__cell:hover {
+    background: var(--color-base-1000);
+    color: var(--color-accent-100);
+  }
+
+  /* ============================================================
+     ANIMATION SHOWCASE
+     ============================================================ */
+
+  .motion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .motion-card {
+    position: relative;
+    border: 1px solid var(--color-base-800);
+    border-radius: var(--radius-lg);
+    background: var(--color-dark-base-secondary);
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: clip;
+  }
+  .motion-card__stage {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 32px 20px;
+  }
+  .motion-card__stage .dot {
+    width: 22px; height: 22px;
+    border-radius: 9999px;
+    background: var(--color-accent-100);
+  }
+  .motion-card__stage .square {
+    width: 36px; height: 36px;
+    background: var(--color-accent-100);
+    border-radius: var(--radius-sm);
+  }
+  .motion-card__meta {
+    padding: 12px 14px;
+    border-top: 1px solid var(--color-base-800);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .motion-card__meta code {
+    font-family: var(--font-geist-mono);
+    font-size: 10px;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-base-500);
+  }
+  .motion-card__meta small { font-family: var(--font-geist-mono); font-size: 10px; color: var(--color-base-600); }
+
+  .anim-spin .dot { animation: spin 1s linear infinite; }
+  .anim-pulse .dot { animation: pulse 2s var(--ease-in-out) infinite; }
+  .anim-fade .dot { animation: delayedFadeIn 2.2s ease-out infinite; }
+  .anim-slide .square { background: transparent; border: 1px solid var(--color-base-600); }
+  .anim-slide .square::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent 0 2px, var(--color-accent-100) 2px 3px, transparent 3px 5px);
+    background-size: 7.07px 7.07px;
+    animation: slidePattern 2s linear infinite;
+  }
+  .anim-slide .motion-card__stage { position: relative; }
+  .anim-slide .motion-card__stage::before {
+    content: "";
+    position: absolute;
+    inset: 20px;
+    border: 1px solid var(--color-base-800);
+    border-radius: var(--radius-lg);
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent 0 2px, color-mix(in oklab, var(--color-accent-100) 80%, transparent) 2px 3px, transparent 3px 5px);
+    background-size: 7.07px 7.07px;
+    animation: slidePattern 2000ms linear infinite;
+  }
+  .anim-char-reveal .word { display: inline-flex; gap: 2px; }
+  .anim-char-reveal .word span {
+    display: inline-block;
+    font-family: var(--font-geist-sans);
+    font-size: 28px;
+    color: var(--color-foreground);
+    animation: charReveal 1.8s var(--ease-out) infinite;
+  }
+  .anim-char-reveal .word span:nth-child(1) { animation-delay: 0s; }
+  .anim-char-reveal .word span:nth-child(2) { animation-delay: .05s; }
+  .anim-char-reveal .word span:nth-child(3) { animation-delay: .1s; }
+  .anim-char-reveal .word span:nth-child(4) { animation-delay: .15s; }
+  .anim-char-reveal .word span:nth-child(5) { animation-delay: .2s; }
+  .anim-char-reveal .word span:nth-child(6) { animation-delay: .25s; }
+
+  /* ============================================================
+     KEYFRAMES
+     (all extracted/derived from the source stylesheet)
+     ============================================================ */
+
+  @keyframes slidePattern {
+    0%   { background-position: 0 0; }
+    100% { background-position: 28.28px -28.28px; }
+  }
+  @keyframes delayedFadeIn {
+    0%, 80% { opacity: 0; }
+    100%    { opacity: 1; }
+  }
+  @keyframes scaleIn {
+    0%   { opacity: 0; transform: scale(.95); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes scaleOut {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.95); }
+  }
+  @keyframes enterFromRight {
+    0%   { opacity: 0; transform: translateX(100px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes enterFromLeft {
+    0%   { opacity: 0; transform: translateX(-100px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent-100) 60%, transparent); }
+    50%      { opacity: .6; box-shadow: 0 0 0 10px color-mix(in oklab, var(--color-accent-100) 0%, transparent); }
+  }
+  @keyframes riseIn {
+    0%   { opacity: 0; transform: translateY(16px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes underlineIn {
+    0%   { transform: scaleX(0); }
+    100% { transform: scaleX(1); }
+  }
+  @keyframes charReveal {
+    0%   { transform: translateY(100%); opacity: 0; }
+    40%  { transform: translateY(100%); opacity: 0; }
+    100% { transform: translateY(0%);   opacity: 1; }
+  }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+
+  .ds-footer {
+    border-top: 1px solid var(--color-base-800);
+    padding: 48px clamp(16px, 4vw, 72px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    color: var(--color-base-500);
+  }
+  .ds-footer__crumbs { display: flex; gap: 18px; flex-wrap: wrap; }
+
+  /* ============================================================
+     UTILITY
+     ============================================================ */
+
+  .stack-16 { display: grid; gap: 16px; }
+  .stack-24 { display: grid; gap: 24px; }
+  .stack-32 { display: grid; gap: 32px; }
+  .row      { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .divider  { border: 0; border-top: 1px dashed var(--color-base-800); }
+  .mono     { font-family: var(--font-geist-mono); }
+  .muted    { color: var(--color-base-500); }
+  .accent   { color: var(--color-accent-100); }
+
+</style>
+</head>
+
+<body>
+
+<!-- =============================================================
+     HEADER
+     ============================================================= -->
+<header class="ds-header">
+  <div class="ds-header__row">
+    <a class="ds-logo" href="#top">
+      <!-- Factory mark (8-point asterisk) -->
+      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path d="M14.7 3.3c-.1 0-.1-.1-.1-.2 .6-1.2.8-2.2.4-2.6-.9-1-4.6 1-5.8 1.7 0 0-.1 0-.1 0-.5-1.2-1-2-1.5-2-1.4-.1-2.5 3.9-2.8 5.2 0 0 0 .1-.1.1-1.2-.5-2.2-.7-2.6-.4-1 .9 1 4.6 1.7 5.8 0 0 0 .1 0 .1-1.2.5-2 1-2 1.5-.1 1.4 4 2.5 5.3 2.8 .1.1-.1.1 0 0-.5 1.2-.7 2.2-.4 2.6.9 1 4.6-1 5.9-1.7 0 0 .1 0 .1 0 .5 1.2 1 2 1.5 2 1.4.1 2.5-3.9 2.8-5.3 0-.1.1-.1.2-.1 1.2.5 2.2.6 2.6.4 1-.9-1-4.6-1.7-5.8 0 0 0-.1 0-.1 1.2-.5 2-1 2-1.5 .1-1.4-4-2.5-5.4-2.8zm-1.3 2.1c.3.5-1.2 3.8-2.2 6.1 0 0 0 .1-.1.1 0 0-.2 0-.2-.1-.5-1.5-1.1-3.3-1.6-4.8 0 0 0-.1 0-.1 0 0 0-.1.1-.1 1.3-.7 3.6-1.7 4-1.1z"/>
+      </svg>
+      <span>FACTORY / DS<em>v1.0</em></span>
+    </a>
+
+    <nav class="ds-nav">
+      <div class="ds-nav__group">
+        <a href="#typography">Typography</a>
+        <a href="#color">Color</a>
+        <a href="#components">Components</a>
+        <a href="#icons">Icons</a>
+        <a href="#motion">Motion</a>
+      </div>
+    </nav>
+
+    <div class="row">
+      <a href="#" class="btn btn--secondary btn--sm">
+        <span>Read Spec</span>
+        <span class="btn__stripes"></span>
+      </a>
+      <a href="#" class="btn btn--primary btn--sm">
+        <span>Get Tokens</span>
+        <span class="btn__stripes"></span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="ds-shell">
+
+  <!-- ============================================================
+       HERO
+       ============================================================ -->
+  <section class="hero">
+    <div class="hero__grid"></div>
+    <div class="hero__aura"></div>
+
+    <div class="hero__inner">
+      <div class="hero__copy">
+        <div class="badge">
+          <span class="badge__dot"></span>
+          <span class="t-label badge__label">Design System / v1.0 / Dark</span>
+        </div>
+
+        <h1 class="t-h1">
+          <span class="line" data-text="Agent-Native"></span><br>
+          <span class="line" data-text="Interface Primitives"></span><br>
+          <em><span class="line" data-text="built in mono."></span></em>
+        </h1>
+
+        <p class="t-body t-body--lg" style="max-width: 560px;">
+          Factory.ai's system hierarchy, re-skinned for <span class="accent">NYOS</span> — Geist Mono labels,
+          deep teal surfaces, warm beige foreground, a single molten orange accent, and buttons that come alive
+          with a diagonal stripe. Everything you need to ship an interface that feels engineered, not generated.
+        </p>
+
+        <div class="hero__actions">
+          <a href="#components" class="btn btn--primary btn--lg">
+            <span>Explore Components</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="btn__stripes"></span>
+          </a>
+          <a href="#typography" class="btn btn--secondary btn--lg">
+            <span>Read the Specimens</span>
+            <span class="btn__stripes"></span>
+          </a>
+          <button class="btn btn--ghost btn--lg" data-modal-open="cli-modal">
+            <span>$ install CLI</span>
+            <span class="btn__stripes"></span>
+          </button>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <span class="pill" data-state="active"><span>Dark</span></span>
+          <span class="pill"><span>Light</span></span>
+          <span class="pill"><span>Mono-first</span></span>
+          <span class="pill"><span>Radius 4 / 8 / 10</span></span>
+        </div>
+      </div>
+
+      <div class="hero__panels">
+        <div class="hero__panel">
+          <div class="row" style="justify-content: space-between;">
+            <span class="t-label" style="color: var(--color-base-500);">tokens.json</span>
+            <span class="t-mono-xs">12 : 47 : 03</span>
+          </div>
+          <code><span class="g">// semantic</span><br>
+            <span class="o">--color-background</span>: <span class="g">var(--dark-base-primary);</span><br>
+            <span class="o">--color-foreground</span>: <span class="g">var(--light-base-primary);</span><br>
+            <span class="o">--color-accent-100</span>: <span class="g">#f05524;</span><br>
+            <span class="o">--radius</span>:           <span class="g">.625rem;</span>
+          </code>
+          <div class="hero__ticker">
+            <span>STATUS / <strong>OK</strong></span>
+            <span>BUILT IN MONO</span>
+          </div>
+        </div>
+        <div class="hero__panel">
+          <div class="badge badge--muted">
+            <span class="badge__dot"></span>
+            <span class="t-label">Components</span>
+          </div>
+          <div class="t-h3">32</div>
+          <div class="t-mono-xs">Buttons · Cards · Inputs · Modal · Tooltip ·</div>
+        </div>
+        <div class="hero__panel">
+          <div class="badge">
+            <span class="badge__dot"></span>
+            <span class="t-label badge__label">Radius</span>
+          </div>
+          <div class="t-h3">.625<span class="muted">rem</span></div>
+          <div class="t-mono-xs">Semi-rounded · Engineered · Soft</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TYPOGRAPHY
+       ============================================================ -->
+  <section id="typography" class="ds-section">
+    <div class="ds-section__eyebrow">
+      <div class="eyebrow">
+        <span class="badge__dot"></span>
+        <span class="t-label">01 / Typography</span>
+      </div>
+    </div>
+    <div class="ds-section__body stack-32">
+      <h2 class="t-h2">
+        A system built in <em class="accent">Geist</em> and <em class="accent">Geist&nbsp;Mono</em>.
+        Mono labels, sans display — no exceptions.
+      </h2>
+      <p class="t-body" style="max-width: 820px;">
+        Typography is the heart of this system. The display/body type is <strong style="font-weight:500;">Geist</strong>
+        (variable 100–900) — lightly humanist with rational proportions. Every label, caption, tag, button, code
+        sample, eyebrow, and piece of meta text is set in <strong style="font-weight:500;">Geist&nbsp;Mono</strong>,
+        uppercase, with <code>tracking-[-0.015rem]</code>. This single rule is what gives Factory its hardware feel.
+      </p>
+
+      <div class="stack-16">
+        <h3 class="t-mono-xs" style="color: var(--color-base-600);">Font loading (mirrors <code>de70bee13400563f_7a018f9bc494.css</code>)</h3>
+        <pre class="textarea" style="min-height:auto; color: var(--color-base-400); white-space: pre-wrap;">@font-face {
+  font-family: Geist;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/...woff2") format("woff2");
+}
+@font-face {
+  font-family: Geist Mono;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/...woff2") format("woff2");
+}
+html { --font-geist-sans: "Geist", "Geist Fallback"; --font-geist-mono: "Geist Mono", "Geist Mono Fallback"; }
+body { font-family: var(--font-geist-sans); }</pre>
+      </div>
+
+      <div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">Display</span>
+          <div class="t-display">Aa</div>
+          <div class="type-row__spec">
+            <span>Geist / 400</span><br>
+            clamp(56px, 12vw, 180px) · line 90% · tracking -.03em<br>
+            <em style="color: var(--color-base-600);">off-menu; use for marketing walls</em>
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">H1 / Hero</span>
+          <div class="t-h1">Agent-Native</div>
+          <div class="type-row__spec">
+            <span>Geist / 400</span> · clamp(40px, 8.5vw, 96px)<br>
+            line 100% · tracking -.16rem → -.18rem<br>
+            <em style="color: var(--color-base-600);">class: text-[40px] lg:text-6xl 2xl:text-7xl</em>
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">H2 / Section</span>
+          <div class="t-h2">Droids meet you wherever you work.</div>
+          <div class="type-row__spec">
+            <span>Geist / 400</span> · 30–48px · line 100%<br>
+            tracking -.05625rem → -.09rem<br>
+            <em style="color: var(--color-base-600);">class: text-[30px] lg:text-[48px]</em>
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">H3</span>
+          <div class="t-h3">Built in Mono.</div>
+          <div class="type-row__spec">
+            <span>Geist / 400</span> · 36px · line 100% · tracking -.05625rem
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">H4</span>
+          <div class="t-h4">Deep teal &amp; beige.</div>
+          <div class="type-row__spec">
+            <span>Geist / 400</span> · 30px · line 100% · tracking -.05625rem
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">H5 / Card</span>
+          <div class="t-h5">Droids in the war room</div>
+          <div class="type-row__spec">
+            <span>Geist / 400</span> · 24px · line 100% · tracking 0<br>
+            <em style="color: var(--color-base-600);">class: text-[18px] lg:text-[24px]</em>
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">H6 / Card sm</span>
+          <div class="t-h6">A refactor at 3AM</div>
+          <div class="type-row__spec">
+            <span>Geist / 400</span> · 18px · line 100% · tracking 0
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">Body L</span>
+          <div class="t-body t-body--lg">The only software development agents that work everywhere you do.</div>
+          <div class="type-row__spec">
+            <span>Geist Mono / 400</span> · 18px · line 120% · tracking -.0225rem<br>
+            color: <code>var(--color-base-500)</code>
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">Body</span>
+          <div class="t-body">Delegate complete tasks like refactors, incident response, and migrations to Droids without changing your tools.</div>
+          <div class="type-row__spec">
+            <span>Geist Mono / 400</span> · 16px · line 120% · tracking -.02rem
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">Body S</span>
+          <div class="t-body-sm">The same system powers every surface in the house — IDE, browser, terminal, Slack.</div>
+          <div class="type-row__spec">
+            <span>Geist Mono / 400</span> · 14px · line 130%
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">Label / Caption</span>
+          <div class="t-label">SHIP FASTER / BUILD TIGHTER</div>
+          <div class="type-row__spec">
+            <span>Geist Mono / 400 UPPERCASE</span><br>
+            12px · line 100% · tracking -.015rem<br>
+            <em style="color: var(--color-base-600);">used for nav, buttons, eyebrows, meta</em>
+          </div>
+        </div>
+        <div class="type-row">
+          <span class="t-label type-row__tag">Badge</span>
+          <div class="t-badge">VISION · DROIDS · DESIGN</div>
+          <div class="type-row__spec">
+            <span>Geist Mono / 400 UPPERCASE</span><br>
+            14px · line 100% · tracking -.0175rem
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       COLOR
+       ============================================================ -->
+  <section id="color" class="ds-section">
+    <div class="ds-section__eyebrow">
+      <div class="eyebrow">
+        <span class="badge__dot"></span>
+        <span class="t-label">02 / Color</span>
+      </div>
+    </div>
+
+    <div class="ds-section__body stack-32">
+      <h2 class="t-h2">
+        A molten accent on deep <em class="accent">teal</em>. Beige for text, orange for one highlight per screen.
+      </h2>
+      <p class="t-body" style="max-width: 820px;">
+        The NYOS palette lives inside a narrow, sci-fi-brutal value range: three molten oranges, a dual-base
+        teal/beige axis, and a ten-step ramp that fades from warm beige (text) through muted teal down to the
+        canonical #005C54 surface. All components pull from semantic aliases so swapping
+        <code>data-theme="light"</code> inverts the whole system in one keystroke.
+      </p>
+
+      <div class="stack-16">
+        <h3 class="t-mono-xs" style="color: var(--color-base-600);">Accent / Orange — use for CTAs, status, one-highlight-per-screen</h3>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#f05524;"></div>
+            <div>
+              <div class="t-label swatch__name">Accent 100</div>
+              <div class="t-label swatch__token">--accent-100 / --color-accent-100</div>
+            </div>
+            <div class="swatch__values">
+              <span>#F05524</span>
+              <span>rgb(240 85 36)</span>
+              <span>hsl(14 87% 54%)</span>
+              <span>Primary CTA · Active · Link · NYOS --primary</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#e34a18;"></div>
+            <div>
+              <div class="t-label swatch__name">Accent 200</div>
+              <div class="t-label swatch__token">--accent-200</div>
+            </div>
+            <div class="swatch__values">
+              <span>#E34A18</span>
+              <span>rgb(227 74 24)</span>
+              <span>hsl(15 81% 49%)</span>
+              <span>Dot · Underline · Focus Ring</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#d2441c;"></div>
+            <div>
+              <div class="t-label swatch__name">Accent 300</div>
+              <div class="t-label swatch__token">--accent-300</div>
+            </div>
+            <div class="swatch__values">
+              <span>#D2441C</span>
+              <span>rgb(210 68 28)</span>
+              <span>hsl(14 77% 47%)</span>
+              <span>Hover · Pressed · NYOS light --primary</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack-16">
+        <h3 class="t-mono-xs" style="color: var(--color-base-600);">Base Extremes — background / foreground surfaces</h3>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#00110e;"></div>
+            <div>
+              <div class="t-label swatch__name">Dark / Primary</div>
+              <div class="t-label swatch__token">--dark-base-primary</div>
+            </div>
+            <div class="swatch__values">
+              <span>#00110E</span>
+              <span>rgb(0 17 14)</span>
+              <span>hsl(169 100% 3%)</span>
+              <span>Body bg (dark) · NYOS --background</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#00201c;"></div>
+            <div>
+              <div class="t-label swatch__name">Dark / Secondary</div>
+              <div class="t-label swatch__token">--dark-base-secondary</div>
+            </div>
+            <div class="swatch__values">
+              <span>#00201C</span>
+              <span>rgb(0 32 28)</span>
+              <span>hsl(173 100% 6%)</span>
+              <span>Card bg · Input bg</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#c4b597;"></div>
+            <div>
+              <div class="t-label swatch__name">Light / Primary</div>
+              <div class="t-label swatch__token">--light-base-primary</div>
+            </div>
+            <div class="swatch__values">
+              <span>#C4B597</span>
+              <span>rgb(196 181 151)</span>
+              <span>hsl(40 30% 68%)</span>
+              <span>Foreground (dark) · NYOS --foreground</span>
+            </div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#e8dcc1;"></div>
+            <div>
+              <div class="t-label swatch__name">Light / Secondary</div>
+              <div class="t-label swatch__token">--light-base-secondary</div>
+            </div>
+            <div class="swatch__values">
+              <span>#E8DCC1</span>
+              <span>rgb(232 220 193)</span>
+              <span>hsl(41 46% 83%)</span>
+              <span>Lightest NYOS shade · Focus ring · Hover highlight</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack-16">
+        <h3 class="t-mono-xs" style="color: var(--color-base-600);">Neutral ramp / Beige → Teal (100 → 1000) — text, borders, dividers, hovers</h3>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#e8dcc1;"></div>
+            <div><div class="t-label swatch__name">Neutral 100</div><div class="t-label swatch__token">--neutral-100</div></div>
+            <div class="swatch__values"><span>#E8DCC1</span><span>rgb(232 220 193)</span><span>Text on dark / hover</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#d4c7a8;"></div>
+            <div><div class="t-label swatch__name">Neutral 200</div><div class="t-label swatch__token">--neutral-200</div></div>
+            <div class="swatch__values"><span>#D4C7A8</span><span>rgb(212 199 168)</span><span>Secondary text</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#c4b597;"></div>
+            <div><div class="t-label swatch__name">Neutral 300</div><div class="t-label swatch__token">--neutral-300</div></div>
+            <div class="swatch__values"><span>#C4B597</span><span>rgb(196 181 151)</span><span>NYOS beige · Icon active</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#9dafa4;"></div>
+            <div><div class="t-label swatch__name">Neutral 400</div><div class="t-label swatch__token">--neutral-400</div></div>
+            <div class="swatch__values"><span>#9DAFA4</span><span>rgb(157 175 164)</span><span>Beige → teal · Nav link idle</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#6e8a83;"></div>
+            <div><div class="t-label swatch__name">Neutral 500</div><div class="t-label swatch__token">--neutral-500</div></div>
+            <div class="swatch__values"><span>#6E8A83</span><span>rgb(110 138 131)</span><span>Muted body paragraphs</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#326f68;"></div>
+            <div><div class="t-label swatch__name">Neutral 600</div><div class="t-label swatch__token">--neutral-600</div></div>
+            <div class="swatch__values"><span>#326F68</span><span>rgb(50 111 104)</span><span>Placeholder · Caption</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#005c54;"></div>
+            <div><div class="t-label swatch__name">Neutral 700</div><div class="t-label swatch__token">--neutral-700</div></div>
+            <div class="swatch__values"><span>#005C54</span><span>rgb(0 92 84)</span><span>NYOS border · Pill outline</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#00453f;"></div>
+            <div><div class="t-label swatch__name">Neutral 800</div><div class="t-label swatch__token">--neutral-800</div></div>
+            <div class="swatch__values"><span>#00453F</span><span>rgb(0 69 63)</span><span>Card border (default)</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#00302a;"></div>
+            <div><div class="t-label swatch__name">Neutral 900</div><div class="t-label swatch__token">--neutral-900</div></div>
+            <div class="swatch__values"><span>#00302A</span><span>rgb(0 48 42)</span><span>Divider / Grid lines</span></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch__chip" style="background:#00201c;"></div>
+            <div><div class="t-label swatch__name">Neutral 1000</div><div class="t-label swatch__token">--neutral-1000</div></div>
+            <div class="swatch__values"><span>#00201C</span><span>rgb(0 32 28)</span><span>NYOS deep teal · Primary btn bg</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack-16">
+        <h3 class="t-mono-xs" style="color: var(--color-base-600);">Semantic usage rules</h3>
+        <div class="type-row" style="grid-template-columns: 180px 1fr;">
+          <span class="t-label type-row__tag">Text</span>
+          <p class="t-body-sm">
+            primary &rarr; <code>var(--color-foreground)</code> · secondary &rarr; <code>base-500</code> ·
+            disabled &rarr; <code>base-700</code> · link &rarr; <code>accent-100</code> (hover)
+          </p>
+        </div>
+        <div class="type-row" style="grid-template-columns: 180px 1fr;">
+          <span class="t-label type-row__tag">Background</span>
+          <p class="t-body-sm">
+            body &rarr; <code>--color-background</code> · card &rarr; <code>dark-base-secondary</code> ·
+            elevated &rarr; <code>base-1000</code> · inverted &rarr; <code>light-base-secondary</code>
+          </p>
+        </div>
+        <div class="type-row" style="grid-template-columns: 180px 1fr;">
+          <span class="t-label type-row__tag">Border</span>
+          <p class="t-body-sm">
+            default &rarr; <code>base-800</code> · interactive &rarr; <code>base-600</code> ·
+            hover &rarr; <code>base-600</code> · focus &rarr; <code>accent-200</code>
+          </p>
+        </div>
+        <div class="type-row" style="grid-template-columns: 180px 1fr;">
+          <span class="t-label type-row__tag">State</span>
+          <p class="t-body-sm">
+            hover &rarr; lift border 1 step · active &rarr; <code>accent-300</code> · disabled &rarr; <code>opacity: .5; cursor: not-allowed</code>
+          </p>
+        </div>
+        <div class="type-row" style="grid-template-columns: 180px 1fr;">
+          <span class="t-label type-row__tag">Contrast</span>
+          <p class="t-body-sm">
+            Foreground on background passes <strong>WCAG AAA</strong> (15.8:1). base-500 on background passes <strong>AA</strong> (4.8:1).
+            Never place accent-100 on light-base-primary (fails AA) — reserve for dark surfaces.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       RADIUS + SPACING
+       ============================================================ -->
+  <section class="ds-section">
+    <div class="ds-section__eyebrow">
+      <div class="eyebrow">
+        <span class="badge__dot"></span>
+        <span class="t-label">03 / Shape &amp; Space</span>
+      </div>
+    </div>
+    <div class="ds-section__body stack-32">
+      <h2 class="t-h2">
+        Semi-rounded, never curvy. <em class="accent">10px</em> is the soul of the house.
+      </h2>
+
+      <div class="swatches">
+        <div class="swatch" style="align-items:center; min-height: 180px;">
+          <div style="width:80px; height:80px; background: var(--color-base-1000); border:1px solid var(--color-base-700); border-radius: var(--radius-xs);"></div>
+          <div><div class="t-label swatch__name">xs — 2px</div><div class="t-label swatch__token">--radius-xs</div></div>
+        </div>
+        <div class="swatch" style="align-items:center;">
+          <div style="width:80px; height:80px; background: var(--color-base-1000); border:1px solid var(--color-base-700); border-radius: var(--radius-sm);"></div>
+          <div><div class="t-label swatch__name">sm — 4px <span class="accent">★</span></div><div class="t-label swatch__token">--radius-sm / buttons</div></div>
+        </div>
+        <div class="swatch" style="align-items:center;">
+          <div style="width:80px; height:80px; background: var(--color-base-1000); border:1px solid var(--color-base-700); border-radius: var(--radius-md);"></div>
+          <div><div class="t-label swatch__name">md — 6px</div><div class="t-label swatch__token">--radius-md</div></div>
+        </div>
+        <div class="swatch" style="align-items:center;">
+          <div style="width:80px; height:80px; background: var(--color-base-1000); border:1px solid var(--color-base-700); border-radius: var(--radius-lg);"></div>
+          <div><div class="t-label swatch__name">lg — 8px <span class="accent">★</span></div><div class="t-label swatch__token">--radius-lg / cards, inputs</div></div>
+        </div>
+        <div class="swatch" style="align-items:center;">
+          <div style="width:80px; height:80px; background: var(--color-base-1000); border:1px solid var(--color-base-700); border-radius: var(--radius);"></div>
+          <div><div class="t-label swatch__name">house — 10px <span class="accent">★</span></div><div class="t-label swatch__token">--radius / .625rem</div></div>
+        </div>
+        <div class="swatch" style="align-items:center;">
+          <div style="width:80px; height:80px; background: var(--color-base-1000); border:1px solid var(--color-base-700); border-radius: var(--radius-xl);"></div>
+          <div><div class="t-label swatch__name">xl — 12px</div><div class="t-label swatch__token">--radius-xl</div></div>
+        </div>
+        <div class="swatch" style="align-items:center;">
+          <div style="width:80px; height:80px; background: var(--color-base-1000); border:1px solid var(--color-base-700); border-radius: 9999px;"></div>
+          <div><div class="t-label swatch__name">full</div><div class="t-label swatch__token">badge dots, avatars</div></div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="t-mono-xs" style="color: var(--color-base-600); margin-bottom:16px;">Spacing unit (Tailwind v4 theme: <code>--spacing: .25rem</code> = 4px)</h3>
+        <div class="row" style="gap: 6px; align-items: flex-end;">
+          <div style="width:4px;  height:24px; background: var(--color-accent-100);"></div>
+          <div style="width:8px;  height:32px; background: var(--color-accent-100);"></div>
+          <div style="width:12px; height:40px; background: var(--color-accent-100);"></div>
+          <div style="width:16px; height:48px; background: var(--color-accent-100);"></div>
+          <div style="width:24px; height:60px; background: var(--color-accent-100);"></div>
+          <div style="width:32px; height:72px; background: var(--color-accent-100);"></div>
+          <div style="width:48px; height:96px; background: var(--color-accent-100);"></div>
+          <div style="width:64px; height:120px; background: var(--color-accent-100);"></div>
+        </div>
+        <div class="row" style="gap: 6px; margin-top: 10px; color: var(--color-base-600);">
+          <span class="t-mono-xs" style="width:4px;">1</span>
+          <span class="t-mono-xs" style="width:8px;">2</span>
+          <span class="t-mono-xs" style="width:12px;">3</span>
+          <span class="t-mono-xs" style="width:16px;">4</span>
+          <span class="t-mono-xs" style="width:24px;">6</span>
+          <span class="t-mono-xs" style="width:32px;">8</span>
+          <span class="t-mono-xs" style="width:48px;">12</span>
+          <span class="t-mono-xs" style="width:64px;">16</span>
+        </div>
+      </div>
+
+      <div class="stack-16">
+        <h3 class="t-mono-xs" style="color: var(--color-base-600);">Surface textures — 45° hatching applied inside <code>.card__content</code></h3>
+        <p class="t-body-sm" style="max-width: 820px;">
+          Static 45° hatching — drafting-paper backdrop with <strong style="color: var(--color-foreground);">no motion</strong>.
+          Apply <code>.bg-hatch</code> to any container and customize via <code>--lines-gap</code> (stripe period)
+          and <code>--lines-color</code> (stroke). Differs from <code>.bg-diagonal</code> (fixed-density warning-tape
+          used on button hovers) and <code>.bg-lines</code> (48px blueprint grid with radial mask, used on hero backdrops).
+          Shown below inside the house <code>.card</code> primitive — same border, same radius, same hover as every other card on the page.
+        </p>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:18px;">
+          <!-- default: 1px line every 6px, using --color-base-800 (NYOS #00453F) -->
+          <article class="card">
+            <header class="card__header">
+              <span class="badge__dot"></span>
+              <span class="card__meta">.bg-hatch · default</span>
+            </header>
+            <div class="card__content bg-hatch" style="min-height: 220px;"></div>
+            <footer class="card__footer">
+              <span class="card__meta">1 / 6 · 45°</span>
+              <span class="card__meta">base-800</span>
+            </footer>
+          </article>
+
+          <!-- teal: wider spacing + NYOS surface teal (#005C54) -->
+          <article class="card">
+            <header class="card__header">
+              <span class="badge__dot"></span>
+              <span class="card__meta">.bg-hatch · teal</span>
+            </header>
+            <div class="card__content bg-hatch" style="min-height: 220px; --lines-gap: 10px; --lines-color: var(--color-base-700);"></div>
+            <footer class="card__footer">
+              <span class="card__meta">1 / 10 · 45°</span>
+              <span class="card__meta">base-700 · #005C54</span>
+            </footer>
+          </article>
+
+          <!-- orange accent ruler: sparse, uses accent-300 for a loud highlight -->
+          <article class="card">
+            <header class="card__header">
+              <span class="badge__dot"></span>
+              <span class="card__meta">.bg-hatch · accent</span>
+            </header>
+            <div class="card__content bg-hatch" style="min-height: 220px; --lines-gap: 16px; --lines-color: color-mix(in oklab, var(--color-accent-300) 45%, transparent);"></div>
+            <footer class="card__footer">
+              <span class="card__meta">1 / 16 · 45°</span>
+              <span class="card__meta">accent-300 · 45%</span>
+            </footer>
+          </article>
+        </div>
+
+        <pre class="textarea" style="min-height:auto; color: var(--color-base-400); white-space: pre-wrap;">.bg-hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--lines-color, var(--color-base-800)) 0,
+    var(--lines-color, var(--color-base-800)) 1px,
+    transparent 1px,
+    transparent var(--lines-gap, 6px)
+  );
+}
+
+/* usage — apply inside the house .card primitive */
+&lt;article class="card"&gt;
+  &lt;header class="card__header"&gt;…&lt;/header&gt;
+  &lt;div class="card__content bg-hatch" style="--lines-gap: 10px;"&gt;…&lt;/div&gt;
+  &lt;footer class="card__footer"&gt;…&lt;/footer&gt;
+&lt;/article&gt;</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       COMPONENTS
+       ============================================================ -->
+  <section id="components" class="ds-section">
+    <div class="ds-section__eyebrow">
+      <div class="eyebrow">
+        <span class="badge__dot"></span>
+        <span class="t-label">04 / Components</span>
+      </div>
+    </div>
+    <div class="ds-section__body stack-32">
+      <h2 class="t-h2">
+        Every piece pulls from the <em class="accent">same five rules</em>: mono label, 1px border, semi-round, stripe hover, accent dot.
+      </h2>
+
+      <!-- ============= BUTTONS ============= -->
+      <article class="stack-16">
+        <header class="row" style="justify-content: space-between;">
+          <h3 class="t-h5">Buttons</h3>
+          <span class="t-mono-xs">
+            class: <code>group relative w-max border rounded-sm h-[25px] px-3 overflow-clip</code>
+          </span>
+        </header>
+        <p class="t-body-sm" style="max-width: 720px;">
+          Four variants. All share the signature diagonal-stripe hover layer (45°, 2px/3px/5px pattern, animated via
+          <code>slidePattern</code> 2s linear infinite, revealed with <code>delayedFadeIn</code> 100ms). Labels are
+          always <strong>font-mono 12px uppercase</strong>. Radius is <strong>rounded-sm (4px)</strong>.
+        </p>
+
+        <div class="row">
+          <button class="btn btn--primary"><span>Primary</span><span class="btn__stripes"></span></button>
+          <button class="btn btn--secondary"><span>Secondary</span><span class="btn__stripes"></span></button>
+          <button class="btn btn--accent"><span>Accent / CTA</span><span class="btn__stripes"></span></button>
+          <button class="btn btn--ghost"><span>Ghost</span><span class="btn__stripes"></span></button>
+          <button class="btn btn--ghost" disabled><span>Disabled</span></button>
+        </div>
+
+        <div class="row">
+          <button class="btn btn--primary btn--sm"><span>Small</span><span class="btn__stripes"></span></button>
+          <button class="btn btn--primary"><span>Default</span><span class="btn__stripes"></span></button>
+          <button class="btn btn--primary btn--lg"><span>Large</span><span class="btn__stripes"></span></button>
+          <button class="btn btn--primary btn--lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>With icon</span><span class="btn__stripes"></span>
+          </button>
+        </div>
+      </article>
+
+      <hr class="divider">
+
+      <!-- ============= BADGES ============= -->
+      <article class="stack-16">
+        <header class="row" style="justify-content: space-between;">
+          <h3 class="t-h5">Badges &amp; Pills</h3>
+          <span class="t-mono-xs">
+            class: <code>size-2 rounded-full border bg-accent-200</code> + <code>font-mono text-[12px] uppercase</code>
+          </span>
+        </header>
+        <p class="t-body-sm" style="max-width: 720px;">
+          The section eyebrow is Factory.ai's most recognizable element: a pulsing <span class="accent">8px dot</span>
+          next to an uppercase mono label. Use exactly one per section, prefixed with a numeric slug (<code>01 / Vision</code>).
+        </p>
+
+        <div class="row">
+          <div class="badge"><span class="badge__dot"></span><span class="badge__label">Vision</span></div>
+          <div class="badge"><span class="badge__dot"></span><span class="badge__label">Droids</span></div>
+          <div class="badge badge--muted"><span class="badge__dot"></span><span>Coming soon</span></div>
+          <div class="badge"><span class="badge__dot" style="background: #79e27e;"></span><span class="badge__label">All systems go</span></div>
+          <div class="badge"><span class="badge__dot" style="background: #ff4b4b; box-shadow: 0 0 0 3px rgba(255,75,75,.2);"></span><span class="badge__label">Incident</span></div>
+        </div>
+
+        <div class="row">
+          <span class="pill" data-state="active"><span>macOS / Linux</span></span>
+          <span class="pill"><span>Windows</span></span>
+          <span class="pill"><span>Web</span></span>
+          <span class="pill"><span>CI/CD</span></span>
+          <span class="pill"><span>k8s</span></span>
+        </div>
+      </article>
+
+      <hr class="divider">
+
+      <!-- ============= INPUTS ============= -->
+      <article class="stack-16">
+        <header class="row" style="justify-content: space-between;">
+          <h3 class="t-h5">Inputs</h3>
+          <span class="t-mono-xs">
+            class: <code>bg-dark-base-secondary border border-base-800 rounded-lg font-mono</code>
+          </span>
+        </header>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; max-width: 960px;">
+          <label class="stack-16" style="gap:8px;">
+            <span class="t-label" style="color: var(--color-base-500);">Name</span>
+            <div class="input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+              <input type="text" placeholder="droid-9000" style="all:unset; flex:1; font:inherit; color:inherit;">
+            </div>
+          </label>
+          <label class="stack-16" style="gap:8px;">
+            <span class="t-label" style="color: var(--color-base-500);">Email</span>
+            <div class="input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <input type="email" placeholder="leo@factory.ai" style="all:unset; flex:1; font:inherit; color:inherit;">
+            </div>
+          </label>
+          <label class="stack-16" style="gap:8px; grid-column: 1 / -1;">
+            <span class="t-label" style="color: var(--color-base-500);">Prompt the Droid</span>
+            <textarea class="textarea" placeholder="$ refactor auth/ to use the new session store and run the full integration suite"></textarea>
+          </label>
+        </div>
+      </article>
+
+      <hr class="divider">
+
+      <!-- ============= CARDS ============= -->
+      <article class="stack-16">
+        <header class="row" style="justify-content: space-between;">
+          <h3 class="t-h5">Cards</h3>
+          <span class="t-mono-xs">
+            class: <code>border border-base-800 bg-dark-base-secondary rounded-lg</code>
+          </span>
+        </header>
+        <p class="t-body-sm" style="max-width: 720px;">
+          Three flavors: <strong>standard</strong> (header/content/footer), <strong>droid</strong> (hover corner
+          brackets + radial accent glow), and <strong>download</strong> (compact row of platform pills).
+        </p>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:18px;">
+          <!-- standard card -->
+          <article class="card">
+            <header class="card__header">
+              <span class="badge__dot"></span>
+              <span class="card__meta">IDE · Plugin</span>
+            </header>
+            <div class="card__content">
+              <h4 class="card__title">Droids where you code.</h4>
+              <p class="t-body-sm" style="margin-top:10px;">
+                Delegate refactors, tests, and PR reviews to Droids directly from your editor.
+              </p>
+            </div>
+            <footer class="card__footer">
+              <span class="card__meta">v2.4.1</span>
+              <button class="btn btn--ghost btn--sm"><span>Install</span><span class="btn__stripes"></span></button>
+            </footer>
+          </article>
+
+          <!-- droid card -->
+          <article class="card card--droid">
+            <div class="row" style="justify-content: space-between; margin-bottom: 28px;">
+              <div class="badge"><span class="badge__dot"></span><span class="badge__label">Droid · Active</span></div>
+              <span class="card__meta">12:47</span>
+            </div>
+            <div class="t-h4" style="margin-bottom: 6px;">Droids in<br>the war room.</div>
+            <p class="t-body-sm" style="margin-bottom: 28px;">Incidents solved in minutes, not meetings.</p>
+            <div class="row">
+              <button class="btn btn--primary btn--sm"><span>Page Droid</span><span class="btn__stripes"></span></button>
+              <span class="t-mono-xs">or /droid page</span>
+            </div>
+          </article>
+
+          <!-- download card -->
+          <article class="card">
+            <header class="card__header">
+              <div class="row">
+                <span class="pill" data-state="active"><span>macOS / Linux</span></span>
+                <span class="pill"><span>Windows</span></span>
+              </div>
+            </header>
+            <div class="card__content stack-16">
+              <a class="row" style="gap:10px; padding: 10px 14px; border:1px solid var(--color-base-700); border-radius: var(--radius-lg); background: var(--color-base-1000); cursor:pointer;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+                <span class="t-label">Mac (Apple Silicon)</span>
+              </a>
+              <a class="row" style="gap:10px; padding: 10px 14px; border:1px solid var(--color-base-700); border-radius: var(--radius-lg); background: var(--color-base-1000); cursor:pointer;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+                <span class="t-label">Mac (Intel)</span>
+              </a>
+              <a class="row" style="gap:10px; padding: 10px 14px; border:1px solid var(--color-base-700); border-radius: var(--radius-lg); background: var(--color-base-1000); cursor:pointer;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+                <span class="t-label">Linux .deb</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </article>
+
+      <hr class="divider">
+
+      <!-- ============= NAVBAR ============= -->
+      <article class="stack-16">
+        <header class="row" style="justify-content: space-between;">
+          <h3 class="t-h5">Navbar / Link</h3>
+          <span class="t-mono-xs">
+            class: <code>group-hover:opacity-60 hover:opacity-100 after:w-0 hover:after:w-full</code>
+          </span>
+        </header>
+        <p class="t-body-sm" style="max-width: 720px;">
+          Nav links fade neighbors to <code>opacity: .6</code> on group hover, then animate an underline on individual
+          hover. Hover color is <code>accent-100</code>. The effect is subtle and entirely CSS-driven.
+        </p>
+
+        <div style="border:1px solid var(--color-base-800); border-radius: var(--radius-lg); padding: 20px 24px; background: var(--color-dark-base-secondary);">
+          <nav class="ds-nav" style="display:flex;">
+            <div class="ds-nav__group">
+              <a href="#">Product</a>
+              <a href="#">Enterprise</a>
+              <a href="#">Pricing</a>
+              <a href="#">News</a>
+              <a href="#">Company</a>
+              <a href="#">Careers</a>
+              <a href="#">Docs</a>
+            </div>
+          </nav>
+        </div>
+      </article>
+
+      <hr class="divider">
+
+      <!-- ============= SECTION ============= -->
+      <article class="stack-16">
+        <header class="row" style="justify-content: space-between;">
+          <h3 class="t-h5">Section grid</h3>
+          <span class="t-mono-xs">
+            class: <code>mx-auto grid grid-cols-4 lg:grid-cols-12 gap-x-6 px-4 lg:px-9 my-20 lg:mt-20 lg:mb-30</code>
+          </span>
+        </header>
+        <p class="t-body-sm" style="max-width: 720px;">
+          Every section is a <strong>12-column grid</strong> (4 cols mobile) with a <strong>24px gutter</strong>,
+          <strong>clamp(16px, 4vw, 72px)</strong> side padding, and <strong>80–160px vertical rhythm</strong>.
+          Eyebrows typically take <code>col-span-2</code> on desktop; copy takes the remaining 10.
+        </p>
+        <div style="border:1px dashed var(--color-base-800); border-radius: var(--radius-lg); padding: 28px; background: color-mix(in oklab, var(--color-dark-base-secondary) 60%, transparent);">
+          <div style="display:grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px;">
+            <div style="grid-column: span 2; padding: 18px 12px; background: var(--color-base-900); border-radius: var(--radius-sm);"><span class="t-label" style="color:var(--color-base-400);">col·2</span></div>
+            <div style="grid-column: span 10; padding: 18px 12px; background: var(--color-base-1000); border-radius: var(--radius-sm);"><span class="t-label" style="color:var(--color-base-400);">col·10 / body</span></div>
+            <div style="grid-column: span 12; padding: 18px 12px; background: var(--color-base-900); border-radius: var(--radius-sm);"><span class="t-label" style="color:var(--color-base-400);">col·12 / hero span</span></div>
+            <div style="grid-column: span 4; padding: 18px 12px; background: var(--color-base-1000); border-radius: var(--radius-sm);"><span class="t-label" style="color:var(--color-base-400);">col·4</span></div>
+            <div style="grid-column: span 4; padding: 18px 12px; background: var(--color-base-1000); border-radius: var(--radius-sm);"><span class="t-label" style="color:var(--color-base-400);">col·4</span></div>
+            <div style="grid-column: span 4; padding: 18px 12px; background: var(--color-base-1000); border-radius: var(--radius-sm);"><span class="t-label" style="color:var(--color-base-400);">col·4</span></div>
+          </div>
+        </div>
+      </article>
+
+      <hr class="divider">
+
+      <!-- ============= MODAL ============= -->
+      <article class="stack-16">
+        <header class="row" style="justify-content: space-between;">
+          <h3 class="t-h5">Modal / Dialog</h3>
+          <span class="t-mono-xs">
+            animation: <code>scaleIn .25s cubic-bezier(0,0,.2,1)</code>
+          </span>
+        </header>
+        <div class="row">
+          <button class="btn btn--primary" data-modal-open="cli-modal"><span>Open modal</span><span class="btn__stripes"></span></button>
+        </div>
+        <p class="t-body-sm" style="max-width: 720px;">
+          Dialog uses <code>backdrop-filter: blur(6px)</code> + <code>rounded-xl</code> sheet.
+          Open/close transitions use <strong>scaleIn/scaleOut</strong> (95 → 100) at 200–250ms <code>var(--ease-out)</code>.
+        </p>
+      </article>
+
+      <hr class="divider">
+
+      <!-- ============= TOOLTIP ============= -->
+      <article class="stack-16">
+        <header class="row" style="justify-content: space-between;">
+          <h3 class="t-h5">Tooltip</h3>
+          <span class="t-mono-xs">
+            trigger: <code>[data-tooltip]</code> · transition: <code>opacity .18s + translate .18s ease-out</code>
+          </span>
+        </header>
+        <div class="row" style="gap: 28px;">
+          <span class="has-tooltip" data-tooltip="Deploy Droid">
+            <button class="btn btn--ghost"><span>Hover me</span><span class="btn__stripes"></span></button>
+          </span>
+          <span class="has-tooltip" data-tooltip="Copied to clipboard">
+            <button class="btn btn--ghost"><span>Or focus me</span><span class="btn__stripes"></span></button>
+          </span>
+          <span class="has-tooltip" data-tooltip="SHA: ec5f7·a4">
+            <span class="pill" data-state="active"><span>main</span></span>
+          </span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ICONS
+       ============================================================ -->
+  <section id="icons" class="ds-section">
+    <div class="ds-section__eyebrow">
+      <div class="eyebrow"><span class="badge__dot"></span><span class="t-label">05 / Icons</span></div>
+    </div>
+    <div class="ds-section__body stack-32">
+      <h2 class="t-h2">
+        Outline icons, 1.5–2px stroke, <em class="accent">20px</em> grid. No fills except brand marks.
+      </h2>
+      <p class="t-body" style="max-width: 820px;">
+        The icon set matches Phosphor's "regular" weight (what factory.ai ships inline). Always monochrome, always
+        <code>stroke="currentColor"</code>. Color and size come from the parent, never baked into the SVG.
+      </p>
+      <div class="icon-grid">
+        <!-- 20 icons -->
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" stroke-linecap="round" stroke-linejoin="round"/></svg><span>download</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>arrow-r</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>chevron</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round"/></svg><span>clock</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6 2 12l6 6M16 6l6 6-6 6M14 4l-4 16" stroke-linecap="round" stroke-linejoin="round"/></svg><span>code</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>mail</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg><span>user</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke-linecap="round"/></svg><span>search</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg><span>sun</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg><span>moon</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z" stroke-linejoin="round"/></svg><span>bolt</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/></svg><span>grid</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20a8 8 0 1 0-8-8"/><path d="M12 12V8M12 12l3 3" stroke-linecap="round"/></svg><span>refresh</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>check</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg><span>close</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg><span>plus</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3v18l6-4 6 4V3Z" stroke-linejoin="round"/></svg><span>bookmark</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>settings</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg><span>chat</span></div>
+        <div class="icon-grid__cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 2v5M8 2v5M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg><span>calendar</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MOTION
+       ============================================================ -->
+  <section id="motion" class="ds-section">
+    <div class="ds-section__eyebrow">
+      <div class="eyebrow"><span class="badge__dot"></span><span class="t-label">06 / Motion</span></div>
+    </div>
+    <div class="ds-section__body stack-32">
+      <h2 class="t-h2">
+        Motion is <em class="accent">mechanical</em>: 150ms default, ease-in-out, no springs.
+      </h2>
+      <p class="t-body" style="max-width: 820px;">
+        Factory uses a fixed motion vocabulary of 9 keyframes + three easings. Everything interactive transitions in
+        <strong>150ms</strong> (<code>var(--default-transition-duration)</code>) with
+        <code>cubic-bezier(.4, 0, .2, 1)</code>. Decorative motion uses <code>var(--ease-out)</code>. No bouncing,
+        no overshoot, no springs — Droids don't bounce.
+      </p>
+
+      <div class="motion-grid">
+        <div class="motion-card anim-spin">
+          <div class="motion-card__stage"><span class="dot"></span></div>
+          <div class="motion-card__meta"><code>@keyframes spin</code><small>1s linear ∞</small></div>
+        </div>
+        <div class="motion-card anim-pulse">
+          <div class="motion-card__stage"><span class="dot"></span></div>
+          <div class="motion-card__meta"><code>@keyframes pulse</code><small>2s ease-in-out ∞</small></div>
+        </div>
+        <div class="motion-card anim-fade">
+          <div class="motion-card__stage"><span class="dot"></span></div>
+          <div class="motion-card__meta"><code>delayedFadeIn</code><small>0–80% → 1</small></div>
+        </div>
+        <div class="motion-card anim-slide">
+          <div class="motion-card__stage"></div>
+          <div class="motion-card__meta"><code>slidePattern</code><small>2s linear ∞</small></div>
+        </div>
+        <div class="motion-card anim-char-reveal">
+          <div class="motion-card__stage">
+            <span class="word"><span>F</span><span>A</span><span>C</span><span>T</span><span>O</span><span>R</span></span>
+          </div>
+          <div class="motion-card__meta"><code>charReveal</code><small>.9s ease-out</small></div>
+        </div>
+        <div class="motion-card">
+          <div class="motion-card__stage">
+            <div style="display:flex; gap:6px;">
+              <div class="square" style="background: var(--color-accent-100); animation: riseIn 1.4s var(--ease-out) infinite;"></div>
+              <div class="square" style="background: var(--color-accent-200); animation: riseIn 1.4s var(--ease-out) .15s infinite;"></div>
+              <div class="square" style="background: var(--color-accent-300); animation: riseIn 1.4s var(--ease-out) .3s infinite;"></div>
+            </div>
+          </div>
+          <div class="motion-card__meta"><code>staggered riseIn</code><small>delay .15s</small></div>
+        </div>
+        <div class="motion-card">
+          <div class="motion-card__stage">
+            <div class="square" style="animation: scaleIn 1.2s var(--ease-out) infinite alternate;"></div>
+          </div>
+          <div class="motion-card__meta"><code>scaleIn / scaleOut</code><small>.95 → 1</small></div>
+        </div>
+        <div class="motion-card">
+          <div class="motion-card__stage">
+            <div class="square" style="animation: enterFromLeft 2s var(--ease-out) infinite;"></div>
+          </div>
+          <div class="motion-card__meta"><code>enterFromLeft</code><small>-100 → 0</small></div>
+        </div>
+      </div>
+
+      <div class="stack-16">
+        <h3 class="t-mono-xs" style="color: var(--color-base-600);">Easing tokens</h3>
+        <div class="type-row" style="grid-template-columns: 180px 1fr;">
+          <span class="t-label type-row__tag">--ease-out</span>
+          <span class="type-row__spec"><span>cubic-bezier(0, 0, .2, 1)</span> &nbsp;—&nbsp; decorative, entrances</span>
+        </div>
+        <div class="type-row" style="grid-template-columns: 180px 1fr;">
+          <span class="t-label type-row__tag">--ease-in-out</span>
+          <span class="type-row__spec"><span>cubic-bezier(.4, 0, .2, 1)</span> &nbsp;—&nbsp; default for state change</span>
+        </div>
+        <div class="type-row" style="grid-template-columns: 180px 1fr;">
+          <span class="t-label type-row__tag">linear</span>
+          <span class="type-row__spec"><span>linear</span> &nbsp;—&nbsp; spinners, infinite loops (stripe pattern)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="ds-footer">
+  <div class="row" style="gap: 12px;">
+    <div class="badge__dot" style="width: 10px; height: 10px;"></div>
+    <span class="t-label">FACTORY · DESIGN SYSTEM · V1.0</span>
+  </div>
+  <div class="ds-footer__crumbs">
+    <a href="#typography" class="t-label" style="color: var(--color-base-500);">Typography</a>
+    <a href="#color" class="t-label" style="color: var(--color-base-500);">Color</a>
+    <a href="#components" class="t-label" style="color: var(--color-base-500);">Components</a>
+    <a href="#icons" class="t-label" style="color: var(--color-base-500);">Icons</a>
+    <a href="#motion" class="t-label" style="color: var(--color-base-500);">Motion</a>
+  </div>
+  <div class="t-mono-xs">Extracted from factory.ai · Built in Geist &amp; Geist Mono · No purple allowed.</div>
+</footer>
+
+<!-- ============================================================
+     MODAL
+     ============================================================ -->
+<div class="modal" id="cli-modal" data-open="false">
+  <div class="modal__sheet">
+    <button class="modal__close" data-modal-close aria-label="Close dialog">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
+    </button>
+    <div class="stack-24">
+      <div class="badge"><span class="badge__dot"></span><span class="badge__label">Install / CLI</span></div>
+      <h3 class="t-h4">Deploy a Droid in 30 seconds.</h3>
+      <p class="t-body-sm">
+        Drop the CLI anywhere you already work. macOS, Linux, Windows, inside your CI, inside your editor.
+      </p>
+      <pre class="textarea" style="min-height: auto;">curl -fsSL install.factory.ai | sh
+factory droid deploy ./src --watch</pre>
+      <div class="row">
+        <button class="btn btn--primary"><span>Copy command</span><span class="btn__stripes"></span></button>
+        <button class="btn btn--ghost" data-modal-close><span>Close</span><span class="btn__stripes"></span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // CHAR REVEAL — splits hero lines into chars for staggered animation
+  // Mirrors factory.ai's <span class="char-reveal"> treatment.
+  // ============================================================
+  document.querySelectorAll('.hero h1 .line').forEach((line, lineIdx) => {
+    const text = line.dataset.text || line.textContent;
+    line.textContent = '';
+    [...text].forEach((ch, i) => {
+      const span = document.createElement('span');
+      span.className = 'char';
+      span.textContent = ch === ' ' ? '\u00A0' : ch;
+      span.style.animationDelay = (lineIdx * 0.25 + i * 0.035) + 's';
+      line.appendChild(span);
+    });
+  });
+
+  // ============================================================
+  // MODAL
+  // ============================================================
+  document.querySelectorAll('[data-modal-open]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-modal-open');
+      const modal = document.getElementById(id);
+      if (modal) modal.setAttribute('data-open', 'true');
+    });
+  });
+  document.querySelectorAll('[data-modal-close]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.closest('.modal').setAttribute('data-open', 'false');
+    });
+  });
+  document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', e => {
+      if (e.target === m) m.setAttribute('data-open', 'false');
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal[data-open="true"]').forEach(m => m.setAttribute('data-open', 'false'));
+    }
+  });
+
+  // ============================================================
+  // THEME TOGGLE via ?theme=light — parity with factory.ai's
+  // data-theme attribute behavior.
+  // ============================================================
+  (function () {
+    const params = new URLSearchParams(location.search);
+    if (params.get('theme') === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
+
+</body>
+</html>

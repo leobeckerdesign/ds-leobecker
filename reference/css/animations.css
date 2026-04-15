@@ -1,0 +1,171 @@
+/* ================================================================
+   NYOS DESIGN SYSTEM — ANIMATIONS & MOTION
+   LBK Content House · Leo Becker
+
+   All keyframes in one place. Components reference these by name.
+   Utility classes (.anim-*) let you apply motion declaratively.
+
+   Index:
+     Keyframes:
+       blink, delayed-fade-in, slide-pattern,
+       scale-in, scale-out, rise-in,
+       enter-right, enter-left, spin,
+       underline-in, char-reveal
+
+     Utility classes:
+       .anim-blink, .anim-scale-in, .anim-rise-in,
+       .anim-spin, .anim-slide, .anim-fade,
+       .anim-enter-right, .anim-enter-left
+   ================================================================ */
+
+
+/* ================================================================
+   KEYFRAMES
+   ================================================================ */
+
+/* Blink: 2s solid, then 3 quick flashes in 1s, repeat.
+   Used by .badge__dot as the default indicator animation. */
+@keyframes blink {
+  0%, 66%  { opacity: 1; }
+  72%      { opacity: 0; }
+  78%      { opacity: 1; }
+  84%      { opacity: 0; }
+  90%      { opacity: 1; }
+  96%      { opacity: 0; }
+  100%     { opacity: 1; }
+}
+
+/* Delayed fade in: stays invisible for 80% then fades in.
+   Used by button stripe layer on hover. */
+@keyframes delayed-fade-in {
+  0%, 80% { opacity: 0; }
+  100%    { opacity: 1; }
+}
+
+/* Slide pattern: diagonal stripe scroll.
+   Used by .btn__stripes for the animated hover texture. */
+@keyframes slide-pattern {
+  0%   { background-position: 0 0; }
+  100% { background-position: 28.28px -28.28px; }
+}
+
+/* Scale in/out: subtle zoom entrance/exit.
+   Used by modals and component entrances. */
+@keyframes scale-in {
+  0%   { opacity: 0; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes scale-out {
+  0%   { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.95); }
+}
+
+/* Rise in: slide up with fade.
+   Used by hero elements on page load. */
+@keyframes rise-in {
+  0%   { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Enter from sides: horizontal slide entrance. */
+@keyframes enter-right {
+  0%   { opacity: 0; transform: translateX(100px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes enter-left {
+  0%   { opacity: 0; transform: translateX(-100px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+/* Spin: continuous rotation for loading indicators. */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Underline in: scaleX reveal, used on hero accent underlines. */
+@keyframes underline-in {
+  0%   { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+/* Character reveal: vertical slide-up per character.
+   Used by hero headline with staggered delays. */
+@keyframes char-reveal {
+  0%   { transform: translateY(100%); opacity: 0; }
+  40%  { transform: translateY(100%); opacity: 0; }
+  100% { transform: translateY(0%);   opacity: 1; }
+}
+
+
+/* ================================================================
+   UTILITY CLASSES
+   Apply motion declaratively in HTML.
+   ================================================================ */
+
+.anim-blink {
+  animation: blink 3s var(--ease-linear) infinite;
+}
+
+.anim-scale-in {
+  animation: scale-in 0.175s var(--ease-out) both;
+}
+
+.anim-scale-out {
+  animation: scale-out 0.175s var(--ease-out) both;
+}
+
+.anim-rise-in {
+  animation: rise-in 0.7s var(--ease-out) both;
+}
+
+.anim-enter-right {
+  animation: enter-right 0.5s var(--ease-out) both;
+}
+
+.anim-enter-left {
+  animation: enter-left 0.5s var(--ease-out) both;
+}
+
+.anim-spin {
+  animation: spin 1s var(--ease-linear) infinite;
+}
+
+.anim-fade {
+  animation: blink 3s var(--ease-linear) infinite;
+}
+
+.anim-slide {
+  animation: slide-pattern 2s var(--ease-linear) infinite;
+}
+
+
+/* ================================================================
+   STAGGER DELAYS
+   Add to sibling elements for sequential entrance.
+   Usage: <div class="anim-rise-in stagger-2">...</div>
+   ================================================================ */
+
+.stagger-1 { animation-delay: 0.06s; }
+.stagger-2 { animation-delay: 0.12s; }
+.stagger-3 { animation-delay: 0.18s; }
+.stagger-4 { animation-delay: 0.24s; }
+.stagger-5 { animation-delay: 0.30s; }
+.stagger-6 { animation-delay: 0.36s; }
+.stagger-7 { animation-delay: 0.42s; }
+.stagger-8 { animation-delay: 0.48s; }
+
+
+/* ================================================================
+   DELAY UTILITIES
+   Explicit delay overrides.
+   ================================================================ */
+
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-500 { animation-delay: 0.5s; }
+.delay-700 { animation-delay: 0.7s; }
+.delay-1000 { animation-delay: 1s; }
