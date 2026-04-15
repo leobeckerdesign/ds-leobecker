@@ -1,6 +1,6 @@
 {
   "name": "ds-leobecker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "DS Leo Becker — Tailwind 4 theme + shadcn/ui + 5 custom components",
   "type": "module",
   "main": "./dist/index.js",
